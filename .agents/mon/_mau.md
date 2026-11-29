@@ -34,7 +34,7 @@ Không thay gì → ghi "Không có". Ngưỡng số (số cảnh, giây, ký t�
 
 ## Tư duy kể chuyện & Trải nghiệm người xem (B1)
 Không gò bó vào một công thức cố định hay một theme lặp đi lặp lại. Tùy vào bản chất bài học, tự do chọn cách tiếp cận hấp dẫn nhất. Mục tiêu tối thượng là **trải nghiệm người xem: dễ hiểu, hay, cuốn hút, tạo được khoảnh khắc "wow / à ra thế"**:
-- **Góc vào bài (Hook) linh hoạt**: Có bài hợp với nghịch lý đời thực, có bài hợp với một câu hỏi tò mò, một tình huống bất ngờ, hay một bẫy tư duy quen thuộc.
+- **Góc vào bài (Hook) linh hoạt** (gợi ý tầng 3; người dùng nói cách mở khác thì theo `yeuCau`, `viet-kich-ban` › mục 0): Có bài hợp với nghịch lý đời thực, có bài hợp với một câu hỏi tò mò, một tình huống bất ngờ, hay một bẫy tư duy quen thuộc.
 - **Mạch dẫn tự nhiên**: Đi từ thứ người xem thấy/biết $\to$ gợi sự tò mò $\to$ tháo gỡ từng nút thắt một cách thuyết phục. Không nhảy bước, không nói vòng vo.
 - **Nhịp điệu & Mood hình ảnh**: Tự điều chỉnh theo tính chất bài học (có bài sôi nổi trực quan, có bài sâu sắc chiêm nghiệm, có bài phân tích logic sắc sảo).
 

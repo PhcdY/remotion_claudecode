@@ -1,6 +1,6 @@
 # Video AI — video giải thích bản chất (Remotion, nhiều môn)
 
-Video 2:30–4:00, video bài học tới 6:00 (ưu tiên số một là dễ hiểu, không nhảy bước: bước khó được thêm thời gian, thiếu nữa thì cắt ý phụ), mở bằng một hook và kết bằng lời giải cho nó, **ngang 16:9 (1920×1080, 30fps)**, giọng đọc tiếng Việt, giải thích *vì sao* chứ không chỉ *cái gì*.
+Video 2:30–4:00, video bài học tới 6:00 (ưu tiên số một là dễ hiểu, không nhảy bước: bước khó được thêm thời gian, thiếu nữa thì cắt ý phụ), mặc định mở bằng một hook và kết bằng lời giải cho nó (người dùng nói cách mở, kết khác thì theo người dùng, ghi ở `"yeuCau"`), **ngang 16:9 (1920×1080, 30fps)**, giọng đọc tiếng Việt, giải thích *vì sao* chứ không chỉ *cái gì*.
 Hai loại video (`"loai"` trong `script.json`, không chắc thì hỏi): **video bài học** — dạy đủ một bài SGK theo *thẻ bài học* `references/<môn>/lop-<lớp>/bai-<NN>-….md`, tiêu đề chứa tên bài, hook ≤ 20 s chỉ là cửa vào; **video hiện tượng** — trả lời một câu "vì sao".
 Dùng cho Toán, Lý, Hóa, Sinh, Sử, Địa…: luật riêng từng môn ở **gói môn** `.agents/mon/<mon>.md` (Toán: `toan.md`; môn mới tạo từ `_mau.md` cùng người dùng).
 **Mục tiêu duy nhất là trải nghiệm người xem.** Trước khi đề xuất hướng thiết kế mới: xem video mẫu được khen và nghiên cứu liên quan, tự phản biện.
@@ -9,7 +9,8 @@ Dùng cho Toán, Lý, Hóa, Sinh, Sử, Địa…: luật riêng từng môn ở
 - **Tầng 1 — sáu phép thử, CỨNG**: P0 đúng và đủ nội dung đã duyệt · P1 không nhảy bước (thấy trước, gọi tên sau) · P2 lúc nào cũng biết đang xem gì · P3 tắt tiếng và che chữ vẫn hiểu điều lời đọc khẳng định — hiểu nhờ hình, không nhờ chữ (khái niệm mới → hình mới) · P4 một khái niệm một tên · P5 chữ đọc được. Không gói môn, không ngoại lệ nào tắt được.
 - **Tầng 2 — mặc định**: mọi luật khác (số cảnh, thời lượng, bố cục…). Gói môn chỉ thay được trong mục **"Thay luật chung"** của gói; không ghi ở đó thì luật chung thắng.
 - **Tầng 3 — gợi ý**: thực đơn hình, component, mẫu câu.
-- **Lối thoát**: thấy cách hay hơn mà luật chặn, công cụ báo nhầm, hoặc **người dùng yêu cầu điều trái luật** → nêu luật + lý do, đề xuất ở điểm duyệt (Bảng nội dung, storyboard), người dùng chọn. Không im lặng làm khác, không im lặng làm theo, không đoán.
+- **Thứ tự khi xung đột**: tầng 1 > **ý người dùng cho video này** (`yeuCau`) > gói môn > luật chung. Người dùng nói cách mở, kết, sắp xếp khác luật tầng 2/3 → làm theo, không hỏi lại.
+- **Lối thoát**: thấy cách hay hơn mà luật chặn, công cụ báo nhầm, hoặc **người dùng yêu cầu điều đụng tầng 1** → nêu luật + lý do, đề xuất ở điểm duyệt (Bảng nội dung, storyboard), người dùng chọn. Không im lặng làm khác, không đoán.
 Dùng skill `remotion-best-practices` (đã cài trong `.agents/skills/`) cho mọi việc liên quan Remotion.
 
 ## Môi trường thực thi & Lưu ý Windows
@@ -85,6 +86,7 @@ Khi vào mỗi chặng (`tram`), khi dừng ở một cổng duyệt, và khi l�
   "title": "...",
   "subject": "toan",                   // gói môn trong .agents/mon/ (thiếu = toan)
   "lop": 12, "chuong": "Chương I. …", "bai": "Bài 1. …",  // theo SGK → thư mục video trong out/
+  "yeuCau": "mở bằng định nghĩa · không cần câu hỏi đoán",  // (tuỳ chọn) nguyên văn ý người dùng về cách làm video; đứng trên khung mặc định
   "beats": [
     {
       "id": "b01",
@@ -92,7 +94,7 @@ Khi vào mỗi chặng (`tram`), khi dừng ở một cổng duyệt, và khi l�
       "section": "HIỆN TƯỢNG",         // cấu trúc; chỉ TRONG ĐỀ THI / BẪY THƯỜNG GẶP / GIẢI ĐÁP hiện trên video
       "keyword": "Nhưng TẠI SAO?",      // câu chốt trên hình nếu cần, được dùng $...$; để "" khi hình và lời đã đủ ý
       "visual": "cảnh, bố cục, thành phần lúc beat bắt đầu",
-      "lineGap": 0.5,                   // (tuỳ chọn) nghỉ giữa các dòng, chỉ cho chuỗi "vì sao"
+      "lineGap": 0.7,                   // (tuỳ chọn) nghỉ giữa các dòng (≤ 0,8 s), chỉ cho chuỗi "vì sao"
       "lines": [
         {
           "show": "MỘT thay đổi trên hình ở dòng này ('giữ nguyên' nếu không đổi)",
@@ -100,9 +102,11 @@ Khi vào mỗi chặng (`tram`), khi dừng ở một cổng duyệt, và khi l�
           "at": "vật mà text gắn vào (bắt buộc khi có text)",
           "text": "chữ mới hiện TRONG CẢNH ở dòng này, cạnh vật nó nói tới (≤ ~35 ký tự, ký hiệu/số, LaTeX trong $...$); \"\" nếu không có",
           "quoteSource": "(tuỳ chọn) nguồn của đoạn trích nguyên văn trong text",
+          "docNguyenVan": true,           // (tuỳ chọn) dòng đọc nguyên văn thơ, văn, danh ngôn: speak trùng từng chữ với text
+          "nhipTho": "4/3",               // (tuỳ chọn) dòng đọc thơ: đọc theo nhịp, dấu câu trong speak chỉ ở chỗ ngắt nhịp (không theo bản in)
           "speak": "lời đọc, không ký hiệu; '...' trước chỗ cần nhấn",
           "caption": "(tuỳ chọn) phụ đề khi speak có phiên âm ký hiệu",
-          "pauseAfter": 1.5             // (tuỳ chọn) nghỉ sau câu hỏi đoán, ≤ 2 s
+          "pauseAfter": 1.5             // (tuỳ chọn) nghỉ sau câu hỏi đoán, câu trích, hoặc khoảng nhìn hiếm khi hình còn chạy sau lúc lời dứt (≤ 1 s); ≤ 2 s
         }
       ]
     }
@@ -115,7 +119,7 @@ Khi vào mỗi chặng (`tram`), khi dừng ở một cổng duyệt, và khi l�
 - **Thời gian lấy từ audio, không đoán.** Đọc `public/audio/<slug>/manifest.json`, đo độ dài từng file
   (trong `calculateMetadata`). Nhãn thường hiện lúc audio của dòng bắt đầu. Trích dẫn có thể vào theo `cue` đã ghi trong kịch bản.
   Tổng thời lượng composition = tổng audio + khoảng nghỉ.
-- Khoảng nghỉ: 0.25s giữa các dòng, 0.6s giữa các beat (hằng số ở `src/components/timeline.ts`). Beat có `lineGap` thì dùng giá trị đó giữa các dòng; dòng có `pauseAfter` thì nghỉ thêm.
+- Khoảng nghỉ (nhịp 2, mặc định từ 28/11/2026): 0.45s giữa các dòng, 1.0s giữa các beat (`NHIP` ở `src/components/timeline.ts`). Video làm trước đó ghi `"nhip": 1` (0.25s / 0.6s) để render lại không lệch. Beat có `lineGap` thì dùng giá trị đó giữa các dòng; dòng có `pauseAfter` thì nghỉ thêm.
 - **Chữ sống trong cảnh**: đặt `text` cạnh vật ghi ở `at`. Dùng `AutoLabels` cho nhãn neo. Trích dẫn có thể đặt ở vùng sạch cạnh tư liệu và chia theo cụm đọc. Soát độ tương phản trên hình thật theo `dung-video` quy tắc 4. Video cũ (trước 23/10/2026) giữ `Subtitle`.
 - **Một sân khấu toàn khung** *(mặc định — tầng 2; chi tiết `dung-video` quy tắc 1)*: toàn bộ khung 1920×1080 là sân khấu. Hình chính (đồ thị, sa bàn, sơ đồ, tế bào, thí nghiệm) chiếm ≥ 75% diện tích khả dụng (rộng ≥ 1500px, cao ≥ 750px), không co cụm vào một thẻ nhỏ 800–1000px giữa màn hình (`check-layout` cảnh báo). Bố cục khác hay hơn → đề xuất ở storyboard. Beat cùng `scene` nối liền (không mờ ở ranh giới); màu theo vai trò `role` (`src/components/roles.ts`), ≤ 5 màu nhấn mỗi cảnh.
 - **Không cắt cụt chữ ở mép** *(P5 — chữ đọc được; `check-layout` chặn)*: không ký tự nào sát mép khung (< 30px). Cách thường làm: nhãn neo ở phía phải (x > 1400px hoặc sát mép panel) đặt chữ dạt sang trái (anchor left / textAnchor end) để thân chữ vào trong sân khấu.

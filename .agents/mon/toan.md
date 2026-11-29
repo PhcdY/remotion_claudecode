@@ -11,7 +11,7 @@ Bài học đã gặp kèm ngày: `.agents/lessons.md`.
 ## Tư duy kể chuyện & Trải nghiệm người xem (B1)
 
 Không áp dụng một khung bài hay theme cứng nhắc cho mọi video. Tùy thuộc vào bản chất từng bài Toán, tự do lựa chọn góc tiếp cận tự nhiên và hấp dẫn nhất. Kim chỉ nam duy nhất là **trải nghiệm người xem: dễ hiểu, hay, cuốn hút, tạo được cảm giác "wow / à ra thế"**:
-- **Góc tiếp cận mở**:
+- **Góc tiếp cận mở** (gợi ý; người dùng nói cách mở khác thì theo `yeuCau`):
   - *Bài gắn với chuyển động/đo lường* (Đạo hàm, Tích phân, Tối ưu): Hook bằng hiện tượng thực tế, tình huống đời sống sinh động.
   - *Bài trừu tượng/hình học/đại số* (Vectơ, Mặt phẳng Oxyz, Số phức): Hook bằng một bài toán định vị, một câu hỏi tò mò về không gian, hoặc một sự đối xứng/nghịch lý thị giác bất ngờ khiến người xem tự hỏi "tại sao lại như vậy?".
   - *Bài tính chất/định lý*: Hook bằng một bẫy tư duy mà 90% học sinh hay nhầm lẫn để người xem giật mình muốn tìm hiểu gốc rễ.

@@ -12,9 +12,10 @@ Gói **thêm vào** luật chung; chỉ dòng nào trong mục **"Thay luật ch
 > **Mục tiêu tối thượng: Giải thích VÌ SAO chứ không chỉ CÁI GÌ / Ở ĐÂU.**
 > Học sinh thường sợ môn Địa vì nghĩ là môn học vẹt số liệu, liệt kê tỉnh thành, khoáng sản, diện tích vô hồn.
 > Video của chúng ta dài **2:30 – 4:00** (video bài học tới 6:00), tuyệt đối **KHÔNG trình chiếu như một bài giảng thuyết minh liệt kê từ đầu đến cuối SGK**.
-> Chiến lược duy nhất: **PHẪU THUẬT CƠ CHẾ BẢN CHẤT (The Mechanism Behind the Phenomenon)** — Đi tìm gốc rễ của **MỘT HIỆN TƯỢNG TỰ NHIÊN KỲ THÚ** hoặc **MỘT BÀI TOÁN KHÔNG GIAN ĐẶC THÙ**, giải thích rõ nguyên nhân $\to$ quá trình vận động $\to$ hệ quả cảnh quan & đời sống.
+> Chiến lược mặc định (`yeuCau` của người dùng đứng trên): **PHẪU THUẬT CƠ CHẾ BẢN CHẤT (The Mechanism Behind the Phenomenon)** — Đi tìm gốc rễ của **MỘT HIỆN TƯỢNG TỰ NHIÊN KỲ THÚ** hoặc **MỘT BÀI TOÁN KHÔNG GIAN ĐẶC THÙ**, giải thích rõ nguyên nhân $\to$ quá trình vận động $\to$ hệ quả cảnh quan & đời sống.
 
 ### 1.1. Hook linh hoạt (Tuyệt đối KHÔNG máy móc)
+> Gợi ý mặc định (tầng 3). Người dùng đã nói cách mở cho video này (`yeuCau`) thì theo người dùng, không dùng mục này (`viet-kich-ban` › mục 0, thứ tự khi xung đột). Mở đầu không nhất thiết là câu hỏi.
 Tùy vào tính chất bài học (Địa lí Tự nhiên đại cương 10, Kinh tế - Xã hội thế giới 11, hay Địa lí Việt Nam 12), tự do chọn 1 trong 5 góc vào bài tự nhiên và cuốn hút nhất:
 1. **Nghịch lý Cùng Vĩ độ**: So sánh hai vùng đất cùng vĩ độ nhưng hoàn toàn đối lập (*"Cùng nằm trên vĩ độ 12° đến 22° Bắc, trong khi bán đảo Ả Rập và sa mạc Sahara khô cằn toàn cát bỏng, thì dải đất Việt Nam lại là rừng xanh bạt ngàn và vựa lúa trù phú quanh năm... Điều gì đã tạo nên sự thiên vị kỳ lạ này của tạo hóa?"*).
 2. **Hiện tượng Thời tiết Cực đoan Thường nhật**: Neo vào trải nghiệm khó chịu hay tò mò có thật của người xem (*"Tại sao cứ mỗi độ hè về, người dân miền Trung lại phải chịu đựng những cơn gió khô rang, nóng hầm hập như lò than phả vào mặt suốt ngày đêm, trong khi cùng lúc đó Tây Nguyên lại mưa xối xả ngập đường?"*).

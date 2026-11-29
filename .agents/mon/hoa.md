@@ -59,6 +59,7 @@ Mỗi quá trình trừu tượng gán cho một **chuyển động thị giác 
 - **Pin, điện phân**: $e^-$ chạy trong dây; ion âm/dương trong dung dịch đi ngược chiều nhau.
 
 ### 1.3. Mở đầu bằng hiện tượng bất ngờ (Hook)
+> Gợi ý mặc định (tầng 3). Người dùng đã nói cách mở cho video này (`yeuCau`) thì theo người dùng, không dùng mục này (`viet-kich-ban` › mục 0, thứ tự khi xung đột). Mở đầu không nhất thiết là câu hỏi.
 Hiện tượng thị giác gây tò mò (giọt không màu làm cả bình hồng rực; đinh iron trong dung dịch xanh lam bị bọc lớp copper đỏ). Câu hỏi: *"ở thế giới hạt, chuyện gì đang xảy ra?"*
 
 ### 1.4. Định hướng trước, thí nghiệm sau (luật 0.1)

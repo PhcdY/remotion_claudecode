@@ -17,9 +17,10 @@ Gói **thêm vào** luật chung; các ngoại lệ của môn Sử nằm trong 
 > **Mục tiêu tối thượng: Giải thích VÌ SAO chứ không chỉ CÁI GÌ / KHI NÀO.**
 > Học sinh không chán lịch sử, chỉ chán việc học vẹt mốc năm vô hồn và nghe liệt kê sự kiện dàn trải.
 > Video của chúng ta dài **2:30 – 4:00** (video bài học tới 6:00), tuyệt đối **KHÔNG làm phim tài liệu 30 phút kể lể từ A đến Z**.
-> Chiến lược duy nhất: **PHẪU THUẬT BƯỚC NGOẶT BẢN CHẤT (The Crucial Pivot)** — Khoét sâu vào đúng **MỘT NÚT THẮT SINH TỬ** hoặc **MỘT QUYẾT ĐỊNH ĐỊNH MỆNH** làm thay đổi toàn bộ cục diện của bài học trong SGK.
+> Chiến lược mặc định (`yeuCau` của người dùng đứng trên): **PHẪU THUẬT BƯỚC NGOẶT BẢN CHẤT (The Crucial Pivot)** — Khoét sâu vào đúng **MỘT NÚT THẮT SINH TỬ** hoặc **MỘT QUYẾT ĐỊNH ĐỊNH MỆNH** làm thay đổi toàn bộ cục diện của bài học trong SGK.
 
 ### 1.1. Hook linh hoạt (Tuyệt đối KHÔNG máy móc ép thành "Nghịch lý")
+> Gợi ý mặc định (tầng 3). Người dùng đã nói cách mở cho video này (`yeuCau`) thì theo người dùng, không dùng mục này (`viet-kich-ban` › mục 0, thứ tự khi xung đột). Mở đầu không nhất thiết là câu hỏi.
 Tùy vào tính chất của bài học, tự do lựa chọn 1 trong 5 góc vào bài tự nhiên và cuốn hút nhất (học tập tinh hoa dẫn chuyện của *EZ Sử*):
 1. **Khoảnh khắc Nghẹt thở / Tình thế Nguy nan**: Ném người xem ngay vào giây phút nước sôi lửa bỏng (*"Nửa đêm ngày 9/3/1945, toàn thành phố Hà Nội đột ngột mất điện... Phát xít Nhật chính thức nổ súng đảo chính Pháp!"*).
 2. **Câu nói / Lời thề Lịch sử Chấn động**: Khởi đầu bằng một tuyên ngôn làm rung chuyển thời đại (*"Nếu bệ hạ muốn hàng, xin hãy chém đầu thần trước!"*).

@@ -56,6 +56,13 @@ SUBJECT_VOICE_ROSTER = {
 # Ước lượng thời lượng (khớp src/components/timeline.ts và đo giọng Vivibe ≈ 20 ký tự/giây)
 CHARS_PER_SEC = 20
 INTRO, LEAD_IN, GAP_LINE, GAP_BEAT, TAIL, OUTRO = 1.6, 0.3, 0.25, 0.6, 1.0, 2.5
+# Nhịp (khớp NHIP trong src/components/timeline.ts): (nghỉ giữa dòng, nghỉ giữa beat, lineGap tối đa).
+# Nhịp 2 (28/11/2026, "đọc bị vội") là mặc định; video làm trước ngày này ghi "nhip": 1.
+NHIP = {1: (GAP_LINE, GAP_BEAT, 0.5), 2: (0.45, 1.0, 0.8)}
+LOOK_PAUSE_MAX = 1.0  # khoảng nhìn sau một thay đổi trên hình (viet-kich-ban › Không đọc vội); 29/11: 1–1,5 s ở 1/3 số dòng nghe quá chậm
+# Đoạn liền hơi: số âm tiết giữa hai dấu câu. Đo 28/11/2026 trên 204 đoạn của 2 video (Lý, Sử) bằng scripts/nhip_doc.py:
+# ≤ 7 âm tiết giọng không tự dừng lần nào; 8–15: 13%; ≥ 16: 35% — giọng tự chọn chỗ thở, có thể tách một cụm.
+RUN_SYL_MAX = 15
 TOTAL_MIN, TOTAL_MAX = 150, 240
 CHARS_MIN, CHARS_MAX = 2700, 4300
 
@@ -197,6 +204,8 @@ COMPARE = re.compile(
     re.IGNORECASE,
 )
 MAX_WAIVERS = 2
+# môn có ngữ liệu nguyên văn trong references/<môn>/ để đối chiếu câu trích (van.md › mục 2)
+QUOTE_REF_SUBJECTS = {"van"}
 # Hình/số tượng trưng: không nhãn "mô hình", lời đọc không giải thích "đây là mô hình" (viet-kich-ban › Hình và số tượng trưng,
 # người dùng chốt 10/11/2026). Cần ghi chú thì nhãn nhỏ "Số liệu minh họa" / "Ảnh minh họa" ghi trong visual.
 MODEL_LABEL = re.compile(r"mô hình\s+(giản lược|minh ho[ạa]|đơn giản)|không phải số liệu thật|^\s*mô hình\s*(:|$)|mô hình\s*[,:]?\s*không phải", re.IGNORECASE)
@@ -429,6 +438,82 @@ def breaks(speak: str) -> int:
     return len(re.findall(r"[,.:;?!…]", s))
 
 
+QTOK_STRIP = re.compile(r"[^\wÀ-ỹ]+")
+
+
+def quote_tokens(t: str) -> list[str]:
+    """Chữ của một câu (bỏ dấu câu, hoa/thường, $...$) để so lời đọc với nguyên văn."""
+    t = norm_vi(MATH.sub(" ", t or ""))
+    return [w for w in QTOK_STRIP.sub(" ", t).split() if w]
+
+
+def in_order(sub: list[str], seq: list[str]) -> int:
+    """Số chữ của `sub` gặp lại theo đúng thứ tự trong `seq`."""
+    i = n = 0
+    for w in sub:
+        j = i
+        while j < len(seq) and seq[j] != w:
+            j += 1
+        if j < len(seq):
+            n += 1
+            i = j + 1
+    return n
+
+
+def contiguous(sub: list[str], seq: list[str]) -> bool:
+    return bool(sub) and any(seq[i:i + len(sub)] == sub for i in range(len(seq) - len(sub) + 1))
+
+
+_REF_CORPUS: dict[str, str] = {}
+
+
+def ref_corpus(subject: str) -> str:
+    """Toàn bộ chữ trong references/<môn>/ (ngữ liệu đã có) để đối chiếu câu trích."""
+    if subject not in _REF_CORPUS:
+        d = ROOT / "references" / subject
+        parts = [f.read_text(encoding="utf-8", errors="ignore") for f in d.rglob("*") if f.suffix in (".md", ".txt")] if d.exists() else []
+        _REF_CORPUS[subject] = " ".join(quote_tokens(" ".join(parts)))
+    return _REF_CORPUS[subject]
+
+
+def verse_breaks(speak: str) -> tuple[int, list[int], list[str]]:
+    """(số chữ, vị trí các dấu câu bên trong câu tính theo số chữ đứng trước, các chữ) — để so với nhipTho."""
+    words, cut, n = [], [], 0
+    raw = speak.replace("...", "…").split()
+    for i, w in enumerate(raw):
+        core = QTOK_STRIP.sub("", w)
+        if not core:
+            continue
+        n += max(1, len([x for x in w.split("-") if QTOK_STRIP.sub("", x)]))
+        words.append(re.sub(r"[,.:;?!…]+$", "", w))
+        if i < len(raw) - 1 and re.search(r"[,.:;?!…]$", w):
+            cut.append(n)
+    return n, cut, words
+
+
+def verse_hint(words: list[str], sizes: list[int]) -> str:
+    """Câu đọc theo nhịp, dấu phẩy ở đúng chỗ ngắt (gợi ý sửa speak)."""
+    out, k, acc = [], 0, 0
+    for w in words:
+        out.append(w)
+        acc += max(1, len([x for x in w.split("-") if x]))
+        if k < len(sizes) - 1 and acc == sum(sizes[: k + 1]):
+            out[-1] += ","
+            k += 1
+    return " ".join(out)
+
+
+def long_runs(speak: str) -> list[tuple[int, str]]:
+    """Các đoạn liền hơi (không dấu câu) dài hơn RUN_SYL_MAX âm tiết: (số âm tiết, đoạn)."""
+    out = []
+    for part in re.split(r"[,.:;?!…]+", speak.replace("...", "…")):
+        ws = [w for w in part.split() if QTOK_STRIP.sub("", w)]
+        syl = sum(max(1, len([x for x in w.split("-") if x])) for w in ws)
+        if syl > RUN_SYL_MAX:
+            out.append((syl, " ".join(ws)))
+    return out
+
+
 def load(arg: str) -> tuple[Path, dict]:
     p = Path(arg)
     if not p.suffix:
@@ -496,7 +581,14 @@ def main() -> int:
 
     total_chars = 0
     naming: dict[str, list[str]] = {k: [] for k in NAMING_TAILS}
-    total_sec = INTRO + LEAD_IN + TAIL + OUTRO + GAP_BEAT * max(len(beats) - 1, 0)
+    nhip = 1 if s.get("nhip") == 1 else 2
+    if s.get("nhip") not in (None, 1, 2):
+        errors.append(f"nhip '{s.get('nhip')}' không hợp lệ — bỏ trống (nhịp 2) hoặc 1 (video cũ)")
+    gap_line, gap_beat, gap_max = NHIP[nhip]
+    yeu_cau = s.get("yeuCau").strip() if isinstance(s.get("yeuCau"), str) else ""
+    frame_notes: list[str] = []  # cảnh báo khung mặc định: khi có yeuCau thì chỉ để tham khảo
+    long_lines: list[str] = []  # dòng có đoạn liền hơi > RUN_SYL_MAX âm tiết
+    total_sec = INTRO + LEAD_IN + TAIL + OUTRO + gap_beat * max(len(beats) - 1, 0)
     beat_secs: list[tuple[str, str, float]] = []
 
     for bi, b in enumerate(beats):
@@ -521,9 +613,9 @@ def main() -> int:
             warns.append(f"{where}: keyword {len(words(kw))} từ (> 6): {kw}")
         if "speed" in b:
             warns.append(f"{where}: có 'speed' — làm chậm bằng chia nhỏ dòng, không đặt speed")
-        gap = b.get("lineGap", GAP_LINE)
-        if gap > 0.5:
-            warns.append(f"{where}: lineGap {gap} > 0,5")
+        gap = b.get("lineGap", gap_line)
+        if gap > gap_max:
+            warns.append(f"{where}: lineGap {gap} > {gap_max:g} (nhịp {nhip})")
         visual = b.get("visual", "")
         if visual and not re.match(r"\s*(CẢNH|Giữ CẢNH|Quay lại)", visual):
             warns.append(f"{where}: visual nên mở bằng 'CẢNH n — …' hoặc 'Giữ CẢNH n.'")
@@ -563,6 +655,55 @@ def main() -> int:
             if not speak:
                 errors.append(f"{w}: thiếu speak")
                 continue
+            # --- chữ của người khác đọc nguyên văn (P0; viet-kich-ban › Câu trích đọc nguyên văn) ---
+            verbatim = line.get("docNguyenVan") is True
+            q_src = line.get("quoteSource").strip() if isinstance(line.get("quoteSource"), str) else ""
+            tq, sq = quote_tokens(text), quote_tokens(speak)
+            if verbatim:
+                if not q_src:
+                    errors.append(f"{w}: docNguyenVan mà thiếu quoteSource (tác giả, tác phẩm, nguồn đã đối chiếu) [nguyen-van]")
+                if not tq:
+                    errors.append(f"{w}: docNguyenVan mà text trống — câu trích hiện trên hình ở text, speak đọc đúng chữ đó [nguyen-van]")
+                elif tq != sq:
+                    extra = [x for x in sq if x not in tq]
+                    miss = [x for x in tq if x not in sq]
+                    detail = (f" thêm '{' '.join(extra)}'" if extra else "") + (f" thiếu '{' '.join(miss)}'" if miss else "")
+                    errors.append(f"{w}: dòng đọc nguyên văn mà chữ của speak khác text{detail or ' (thứ tự chữ)'} — chữ của tác giả không thêm, "
+                                  f"bớt, đổi chữ nào; chỉ được chỉnh dấu câu để ngắt nhịp; lời dẫn ('Và', 'Còn', 'nhưng'…) đặt ở dòng trước/sau [nguyen-van]")
+                elif subject in QUOTE_REF_SUBJECTS and ref_corpus(subject) and " ".join(tq) not in ref_corpus(subject):
+                    warns.append(f"{w}: chưa thấy câu trích trong references/{subject}/ — đối chiếu nguồn, báo người dùng đối chiếu SGK ở bước duyệt: {text}")
+                # --- thơ đọc theo nhịp, không theo dấu câu bản in (van.md › mục 5) ---
+                nsyl, cuts, vwords = verse_breaks(speak)
+                nt = line.get("nhipTho")
+                if nt is not None:
+                    try:
+                        sizes = [int(x) for x in str(nt).split("/")]
+                    except ValueError:
+                        sizes = []
+                    if not sizes or any(x <= 0 for x in sizes):
+                        errors.append(f"{w}: nhipTho '{nt}' phải có dạng '4/3' [tho:nhip]")
+                    elif sum(sizes) != nsyl:
+                        errors.append(f"{w}: nhipTho '{nt}' cộng lại {sum(sizes)} chữ, câu thơ có {nsyl} chữ [tho:nhip]")
+                    else:
+                        want = [sum(sizes[: k + 1]) for k in range(len(sizes) - 1)]
+                        tail = re.search(r"[,.;?!…]*$", speak.strip()).group(0)
+                        if cuts != want:
+                            errors.append(f"{w}: speak ngắt ở chữ {cuts or 'không chỗ nào'} nhưng nhịp {nt} ngắt ở chữ {want} — thơ đọc theo nhịp, "
+                                          f"không theo dấu câu bản in: speak nên là '{verse_hint(vwords, sizes)}{tail}' (text vẫn giữ dấu câu gốc) [tho:nhip]")
+                elif subject == "van" and 5 <= nsyl <= 8:
+                    odd = " — dấu phẩy đang tách lẻ chữ đầu câu" if cuts and cuts[0] == 1 else ""
+                    warns.append(f"{w}: dòng đọc nguyên văn {nsyl} chữ — nếu là câu thơ, ghi \"nhipTho\" (vd. thất ngôn '4/3') và đặt dấu phẩy "
+                                 f"của speak đúng chỗ ngắt nhịp{odd} (van.md › mục 5) [tho:nhip-thieu]")
+            elif q_src and len(tq) >= 4 and sq != tq:
+                if contiguous(tq, sq):
+                    extra = [x for x in sq if x not in tq]
+                    if len(sq) - len(tq) <= 3:
+                        warns.append(f"{w}: speak là câu trích kèm chữ thêm '{' '.join(extra)}' — chữ của tác giả đọc nguyên văn: tách lời dẫn ra dòng khác "
+                                     f"và ghi \"docNguyenVan\": true ở dòng trích [nguyen-van:chen-chu]: {speak}")
+                elif in_order(tq, sq) >= 0.7 * len(tq):
+                    warns.append(f"{w}: speak gần giống câu trích ở text mà lệch chữ — đọc nguyên văn thì ghi \"docNguyenVan\": true và để speak đúng từng chữ; "
+                                 f"đang bình thì nói bằng lời mình, đừng sửa nửa chừng câu của tác giả [nguyen-van:lech-chu]: {speak}")
+            sw = [] if verbatim else warns  # luật lời giảng không áp cho chữ của tác giả
 
             # --- speak ---
             for p_ in song_ngu.problems(raw_speak):
@@ -592,25 +733,25 @@ def main() -> int:
             dots += speak.count("...")
             nb = breaks(speak)
             if nb > 2:
-                warns.append(f"{w}: {nb} chỗ ngắt giữa dòng (≤ 2, nên 1): {speak}")
+                sw.append(f"{w}: {nb} chỗ ngắt giữa dòng (≤ 2, nên 1): {speak}")
             for sent in re.split(r"[.?!…]+", speak.replace("...", "…")):
                 if len(sent.split()) > 20:
-                    warns.append(f"{w}: câu {len(sent.split())} từ (> 20): {sent.strip()}")
+                    sw.append(f"{w}: câu {len(sent.split())} từ (> 20): {sent.strip()}")
             if re.search(r"\?\s*(Và|Mà|Còn)\b", speak):
-                warns.append(f"{w}: mở câu bằng Và/Mà/Còn ngay sau câu hỏi")
+                sw.append(f"{w}: mở câu bằng Và/Mà/Còn ngay sau câu hỏi")
             m = PRONOUNS.search(speak)
             if m:
-                warns.append(f"{w}: xưng hô '{m.group(0)}' — giọng trung tính")
+                sw.append(f"{w}: xưng hô '{m.group(0)}' — giọng trung tính")
             # --- văn nói, không văn viết (viet-kich-ban › speak › Văn nói) ---
             if ":" in vi_speak:
-                warns.append(f"{w}: speak có dấu ':' — tai chỉ nghe một chỗ dừng, hai vế rời nhau; nói bằng từ "
+                sw.append(f"{w}: speak có dấu ':' — tai chỉ nghe một chỗ dừng, hai vế rời nhau; nói bằng từ "
                              f"('…, gọi là X', 'người ta gọi đó là X', '… thì …') hoặc '...' nếu là báo trước rồi nhấn [van-noi:hai-cham]: {speak}")
             mw = WRITTEN_WORDS.search(vi_speak)
             if mw:
-                warns.append(f"{w}: từ văn viết '{mw.group(1)}' — đổi sang lời giảng (để, nên, vì, với, là, tức là…) [van-noi:tu-van-viet]: {speak}")
+                sw.append(f"{w}: từ văn viết '{mw.group(1)}' — đổi sang lời giảng (để, nên, vì, với, là, tức là…) [van-noi:tu-van-viet]: {speak}")
             mn = NOMINAL_START.search(vi_speak)
             if mn:
-                warns.append(f"{w}: câu mở bằng danh từ hoá '{mn.group(0).strip()}' — nói bằng động từ/tính từ "
+                sw.append(f"{w}: câu mở bằng danh từ hoá '{mn.group(0).strip()}' — nói bằng động từ/tính từ "
                              f"('Các phân tử bám chặt lấy nhau…') [van-noi:danh-tu-hoa]: {speak}")
             if subject == "van":
                 for k, rx in NAMING_TAILS.items():
@@ -618,13 +759,16 @@ def main() -> int:
                         naming[k].append(w)
             mb = BREAK_AMBIG.search(vi_speak)
             if mb:
-                warns.append(f"{w}: chỗ ngắt '{mb.group(0)}' có hai cách đọc — giọng có thể gom '{mb.group(1)} {mb.group(2)}' thành một cụm, ngắt lệch một chữ; "
+                sw.append(f"{w}: chỗ ngắt '{mb.group(0)}' có hai cách đọc — giọng có thể gom '{mb.group(1)} {mb.group(2)}' thành một cụm, ngắt lệch một chữ; "
                              f"đưa từ nối lên đầu câu ('Vì …, …'), đổi chữ cuối vế, hoặc tách câu (viet-kich-ban › Mỗi chỗ ngắt chỉ có một cách đọc) [ngat:hai-cach]: {speak}")
-                listen.append(f"{w} (chỗ ngắt hai cách đọc '{mb.group(0)}' — giọng ngắt đúng dấu phẩy hay lệch một chữ?): {speak}")
+                if not verbatim:
+                    listen.append(f"{w} (chỗ ngắt hai cách đọc '{mb.group(0)}' — giọng ngắt đúng dấu phẩy hay lệch một chữ?): {speak}")
+            if not verbatim and long_runs(vi_speak):
+                long_lines.append(f"{w} ({max(x for x, _ in long_runs(vi_speak))})")
             if SAME_MOLD.match(vi_speak) and len(vi_speak.split()) <= 12:
                 mold_run.append(w)
                 if len(mold_run) == 3:
-                    warns.append(f"{mold_run[0]}…{w}: 3+ dòng liền cùng khuôn 'X (gọi) là Y' — nghe đều đều; đi theo cặp thuận–ngược, "
+                    sw.append(f"{mold_run[0]}…{w}: 3+ dòng liền cùng khuôn 'X (gọi) là Y' — nghe đều đều; đi theo cặp thuận–ngược, "
                                  f"đổi cách nói từng câu (viet-kich-ban › Chống đều đều) [van-noi:cung-khuon]")
             else:
                 mold_run = []
@@ -641,7 +785,7 @@ def main() -> int:
                 errors.append(f"{w}: ký hiệu phẩy viết là '{hit_prime.group(0)}' — Vivibe đọc sai ('êm phẩy'); phải viết phiên âm như 'mờ-phẩy', 'a-phẩy'")
             hit_end_point = re.search(r"\bđiểm\s+[A-Z][.?!]", speak)
             if hit_end_point:
-                warns.append(f"{w}: điểm đứng cuối câu ('{hit_end_point.group(0)}') — Vivibe dễ nuốt âm; nên viết phiên âm như 'điểm mờ.'")
+                sw.append(f"{w}: điểm đứng cuối câu ('{hit_end_point.group(0)}') — Vivibe dễ nuốt âm; nên viết phiên âm như 'điểm mờ.'")
 
             # --- Kiểm tra Hóa học & Công thức phân tử / cấu tạo (GDPT 2018) ---
             hit_chem = RAW_CHEM.search(vi_speak)
@@ -662,7 +806,7 @@ def main() -> int:
                 names_map = PHONETIC_DICT["su_dia"].get("names", {})
                 for nm, info in names_map.items():
                     if re.search(rf"\b{re.escape(nm)}\b", speak, re.IGNORECASE):
-                        warns.append(f"{w}: tên nước ngoài '{nm}' — nên viết phiên âm SGK '{info['speak']}' trong speak")
+                        sw.append(f"{w}: tên nước ngoài '{nm}' — nên viết phiên âm SGK '{info['speak']}' trong speak")
                         listen.append(f"{w} (tên riêng nước ngoài): {speak}")
 
             for k in ("text", "caption"):
@@ -670,7 +814,7 @@ def main() -> int:
                     errors.append(f"{w}: {k} là nhãn \"mô hình\" ('{line.get(k)}') — {MODEL_HINT} [mo-hinh]")
             mm_ = MODEL_SPEAK.search(speak)
             if mm_:
-                warns.append(f"{w}: speak giải thích hình/số tượng trưng ('{mm_.group(0)}') — người xem tự hiểu, bỏ câu này: {speak}")
+                sw.append(f"{w}: speak giải thích hình/số tượng trưng ('{mm_.group(0)}') — người xem tự hiểu, bỏ câu này: {speak}")
 
             mc = COMPARE.search(speak)
             if mc:
@@ -685,12 +829,18 @@ def main() -> int:
             if pause is not None:
                 if pause > 2:
                     warns.append(f"{w}: pauseAfter {pause} > 2 s")
-                if subject == "van" and (line.get("quoteSource") or "").strip():
-                    pass  # Văn: khoảng lặng sau câu trích (van.md › mục 0, mục 1 › Hành văn, ý 4)
-                elif "?" not in speak:
-                    warns.append(f"{w}: pauseAfter chỉ dùng sau câu hỏi đoán")
-                else:
+                show_ = (line.get("show") or "").strip()
+                if verbatim:
+                    pass  # khoảng lặng sau câu trích (van.md › mục 0, mục 1 › Hành văn, ý 4)
+                elif "?" in speak:
                     listen.append(f"{w} (câu hỏi đoán — giọng lên cuối câu?): {speak}")
+                elif subject == "van" and q_src:
+                    pass  # Văn: dòng bình khi câu gốc còn trên hình (video trước 28/11 chưa có docNguyenVan)
+                elif not show_ or re.match(r"(giữ nguyên|không đổi)\b", show_, re.IGNORECASE):
+                    warns.append(f"{w}: pauseAfter khi hình giữ nguyên — khoảng nghỉ dùng sau câu hỏi đoán, câu trích, "
+                                 f"hoặc làm khoảng nhìn cho một thay đổi trên hình (viet-kich-ban › Không đọc vội)")
+                elif pause > LOOK_PAUSE_MAX:
+                    warns.append(f"{w}: khoảng nhìn {pause} s (≤ {LOOK_PAUSE_MAX:g} s)")
 
             # --- show / at (định dạng mới) ---
             if v2:
@@ -763,7 +913,9 @@ def main() -> int:
             bid = b.get("id", f"#{bi + 1}")
             fields_of(bid, [("keyword", b.get("keyword", ""))])
             for li, line in enumerate(b.get("lines") or []):
-                fields_of(f"{bid}-l{li + 1:02d}", [(f, line.get(f) or "") for f in ("text", "caption", "speak")])
+                # chữ của tác giả (docNguyenVan) không bị bảng thuật ngữ/cụm sáo bắt sửa
+                fs = ("caption",) if line.get("docNguyenVan") is True else ("text", "caption", "speak")
+                fields_of(f"{bid}-l{li + 1:02d}", [(f, line.get(f) or "") for f in fs])
 
     # --- Hóa: mhchem (gói hoa.md › 6.9) ---
     if subject == "hoa":
@@ -846,6 +998,9 @@ def main() -> int:
         if len(waivers) > MAX_WAIVERS:
             warns.append(f"{len(waivers)} ngoại lệ đã duyệt (> {MAX_WAIVERS}) — luật có thể đang sai: báo người bảo trì sửa luật thay vì duyệt tiếp")
 
+    if long_lines:
+        warns.append(f"{len(long_lines)} dòng có đoạn liền hơi ≥ {RUN_SYL_MAX + 1} âm tiết không dấu câu: {', '.join(long_lines)} — đoạn dài như vậy "
+                     f"khoảng 1/3 lần giọng tự chọn chỗ thở. Dòng dồn hai ý thì tách dòng; còn lại để `nhip_doc.py` soát sau B2 (viet-kich-ban › Không đọc vội) [nhip:lien-hoi]")
     for k, ws in naming.items():
         if len(ws) > NAMING_MAX:
             warns.append(f"khuôn gọi tên '…, {k}' dùng {len(ws)} lần ({', '.join(ws)}; ≤ {NAMING_MAX}) — nghe như dán nhãn; để nhãn MarginNote gọi tên, "
@@ -856,20 +1011,22 @@ def main() -> int:
         warns.append(f"{len(set(scenes))} cảnh (nên ≤ {lim['canhToiDa']}): {sorted(set(scenes))}")
     if beats:
         first = beats[0].get("section")
+        # khung mặc định (tầng 2): có yeuCau của người dùng thì chỉ in để tham khảo, không tính cảnh báo
+        fw = frame_notes if yeu_cau else warns
         if loai == "bai-hoc" and first not in HOOK_SECTIONS_BAI_HOC:
-            warns.append(f"beat đầu là {first} — video bài học mở bằng hiện tượng, câu đề thi hoặc cách hiểu sai")
+            fw.append(f"beat đầu là {first} — khung mặc định mở bằng hiện tượng, câu đề thi hoặc cách hiểu sai")
         elif loai != "bai-hoc" and first != "HIỆN TƯỢNG":
-            warns.append("beat đầu không phải HIỆN TƯỢNG")
+            fw.append("beat đầu không phải HIỆN TƯỢNG (khung mặc định)")
         if not any(b.get("section") == "GIẢI ĐÁP" for b in beats):
-            warns.append("không có beat GIẢI ĐÁP")
+            fw.append("không có beat GIẢI ĐÁP (khung mặc định)")
         last = (beats[-1].get("lines") or [{}])[-1].get("speak", "").strip()
         if last:
             if "?" in last:
-                warns.append(f"dòng cuối video là câu hỏi — phải là câu kết luận: {last}")
+                fw.append(f"dòng cuối video là câu hỏi — khung mặc định kết bằng câu kết luận: {last}")
             if len(last.split()) > 15:
-                warns.append(f"dòng cuối video {len(last.split())} từ (≤ ~15): {last}")
+                fw.append(f"dòng cuối video {len(last.split())} từ (≤ ~15): {last}")
             if not last.replace("...", "").lstrip().startswith(CLOSERS):
-                warns.append(f"dòng cuối video nên mở bằng từ khép lại ({', '.join(CLOSERS)}): {last}")
+                fw.append(f"dòng cuối video nên mở bằng từ khép lại ({', '.join(CLOSERS)}): {last}")
     g0, g1 = lim["giaiDapGiay"]
     for bid, sec, bsec in beat_secs:
         if bsec > lim["beatToiDaGiay"]:
@@ -898,6 +1055,9 @@ def main() -> int:
     print(f"Loại video: {loai_txt}{card_txt}")
     if voice_hint:
         print(f"👉 Gợi ý Voice: {voice_hint}")
+    print(f"Nhịp {nhip}: nghỉ {gap_line:g} s giữa dòng, {gap_beat:g} s giữa beat")
+    if yeu_cau:
+        print(f"Yêu cầu của người dùng (đứng trên khung mặc định): {yeu_cau}")
     if rules:
         n_goi = len(check_goi(subject))
         if n_goi:
@@ -907,6 +1067,7 @@ def main() -> int:
         ("LỖI", errors), ("CẢNH BÁO", warns), ("CẦN NGHE THỬ", listen),
         ("CẦN SOÁT HÌNH — lời so sánh (P3: stills không tiếng, che chữ, phải thấy đúng chỗ giống/khác)", compare),
         ("ĐÃ DUYỆT (không tính lỗi)", approved),
+        ("KHUNG MẶC ĐỊNH — chỉ tham khảo, yêu cầu của người dùng đứng trên (không tính cảnh báo)", frame_notes),
     ):
         if items:
             print(f"\n{title} ({len(items)})")

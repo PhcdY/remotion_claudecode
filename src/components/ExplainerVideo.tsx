@@ -17,6 +17,8 @@ export type ExplainerProps = {
   audioDir?: string;
   /** chưa có audio: thời gian ước tính theo số ký tự speak (storyboard trước B2) */
   draft?: boolean;
+  /** dựng thử theo nhịp khác nhịp của script.json, không sửa kịch bản: `--props='{"nhip":2}'` */
+  nhip?: 1 | 2;
 };
 
 /** Frame tuyệt đối giọng bắt đầu nói `phrase` trong dòng; không có/không thấy thì đầu dòng. */
@@ -29,7 +31,7 @@ const cueFrame = (line: TLine, phrase?: string) => {
 export const explainerMetadata =
   (script: Script): CalculateMetadataFunction<ExplainerProps> =>
   async ({ props }) => {
-    const timeline = await buildTimeline(script, props.audioDir, Boolean(props.draft));
+    const timeline = await buildTimeline(props.nhip ? { ...script, nhip: props.nhip } : script, props.audioDir, Boolean(props.draft));
     return { durationInFrames: timeline.durationInFrames, props: { ...props, timeline } };
   };
 
@@ -48,9 +50,11 @@ export const ExplainerVideo: React.FC<{
 
   return (
     <BrandFrame logoFrom={timeline.introFrames} logoUntil={timeline.outroStart}>
-      <Sequence name="intro" durationInFrames={timeline.introFrames}>
-        <BrandIntro title={script.title} />
-      </Sequence>
+      {timeline.introFrames > 0 ? (
+        <Sequence name="intro" durationInFrames={timeline.introFrames}>
+          <BrandIntro title={script.title} />
+        </Sequence>
+      ) : null}
       {timeline.beats.map((b, i) => {
         const Visual = beats[b.id];
         const sb = script.beats[i];
@@ -66,7 +70,7 @@ export const ExplainerVideo: React.FC<{
               keyword={sb.keyword}
               lines={rel}
               subtitle={subtitle}
-              sceneIn={!sameAsPrev}
+              sceneIn={!sameAsPrev && !(i === 0 && script.moDauTrucTiep)}
               sceneOut={!sameAsNext}
             >
               <Visual
