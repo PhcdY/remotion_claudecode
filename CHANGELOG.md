@@ -10,7 +10,7 @@ Mỗi bản phát hành có một mục, bản mới nhất ở trên cùng. Ng�
 
 ## Chưa phát hành
 
-## Bản 5.1 — 2026-11-29
+## Bản 6 — 2026-11-29
 
 Giọng đọc có chỗ thở, không còn vội; Codex làm theo cách mở, cách kết bạn yêu cầu; thơ, văn, danh ngôn được đọc đúng từng chữ và thơ đọc đúng nhịp.
 
