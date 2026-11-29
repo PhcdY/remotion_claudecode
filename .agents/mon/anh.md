@@ -19,9 +19,10 @@ Gói **thêm vào** luật chung; chỉ dòng nào trong mục **"Thay luật ch
 > 2. *Nhiễu loạn tư duy mẹ đẻ (L1 Interference)*: Tiếng Việt là ngôn ngữ đơn lập, không biến hình, không có thì ngữ pháp (chỉ có từ chỉ thời gian: đã, đang, sẽ). Khi học sinh dịch máy móc từng từ, họ rơi vào mọi bẫy của đề thi.
 > 3. *Học từ vựng cơ học*: Học thuộc danh sách hàng trăm phrasal verbs (*give up, look up, turn down...*) hay collocations như những sự kết hợp ngẫu nhiên, không biết rằng chúng tuân theo **ngữ pháp nhận thức không gian (Spatial Cognitive Grammar)**.
 > Video của chúng ta dài **2:30 – 4:00** (video bài học tới 6:00), tuyệt đối **KHÔNG biến video thành tiết học ngữ pháp truyền thống đọc chép hay mẹo khoanh bừa trắc nghiệm**.
-> Chiến lược duy nhất: **GIẢI PHÃU GÓC NHÌN BẢN XỨ BẰNG MÔ HÌNH THỊ GIÁC (Visual Cognitive Explainer)** — Xuất phát từ một nghịch lý ngôn ngữ hoặc bẫy tư duy kinh điển $\to$ Dựng mô hình nhận thức không gian $\to$ Thấu hiểu vì sao người bản xứ tư duy như vậy $\to$ Chốt hạ bản chất và xử lý gọn gàng câu hỏi trong đề thi.
+> Chiến lược mặc định (`yeuCau` của người dùng đứng trên): **GIẢI PHÃU GÓC NHÌN BẢN XỨ BẰNG MÔ HÌNH THỊ GIÁC (Visual Cognitive Explainer)** — Xuất phát từ một nghịch lý ngôn ngữ hoặc bẫy tư duy kinh điển $\to$ Dựng mô hình nhận thức không gian $\to$ Thấu hiểu vì sao người bản xứ tư duy như vậy $\to$ Chốt hạ bản chất và xử lý gọn gàng câu hỏi trong đề thi.
 
 ### 1.1. Năm Góc Vào Bài (Hook) Đắt Giá cho Tiếng Anh
+> Gợi ý mặc định (tầng 3). Người dùng đã nói cách mở cho video này (`yeuCau`) thì theo người dùng, không dùng mục này (`viet-kich-ban` › mục 0, thứ tự khi xung đột). Mở đầu không nhất thiết là câu hỏi.
 
 Tùy vào chủ đề (Thì & Thể, Giới từ, Phrasal verbs, Cấu trúc câu hay Mạo từ), tự do lựa chọn 1 trong 5 góc vào bài tự nhiên và cuốn hút nhất:
 

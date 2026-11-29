@@ -91,10 +91,13 @@ Video mới dùng `ExplainerVideo` + `explainerMetadata(script)` (`src/component
 
 Hằng số (ở đầu `src/components/timeline.ts`):
 ```
-FPS = 30, INTRO = 1.6s, LEAD_IN = 0.3s, GAP_LINE = 0.25s, GAP_BEAT = 0.6s, TAIL = 1.0s, OUTRO = 2.5s
+FPS = 30, INTRO = 1.6s, LEAD_IN = 0.3s, TAIL = 1.0s, OUTRO = 2.5s
+Nhịp 2 (mặc định): nghỉ 0.45s giữa dòng, 1.0s giữa beat · nhịp 1 ("nhip": 1, video trước 28/11/2026): 0.25s / 0.6s
 ```
-- `BrandIntro` chiếm `[0, INTRO)`. Dòng đầu bắt đầu ở `INTRO + LEAD_IN`. Dòng sau = kết thúc dòng trước + `pauseAfter` của dòng trước (nếu có, ≤ 2 s) + `GAP_LINE` (cùng beat; beat có `lineGap` thì dùng giá trị đó) hoặc + `GAP_BEAT` (sang beat mới).
-- Khoảng `pauseAfter` (sau câu hỏi đoán): hình chỉ làm sáng lần lượt các khả năng đang hỏi, không lộ đáp án; đáp án vào ở đầu dòng sau.
+- **Dựng thử một nhịp khác mà không sửa kịch bản** (vd. video cũ đã có audio, muốn xem bản nhịp 2): `npx remotion render <id> "out/_lam-viec/<slug>/thu-nhip/<slug>-nhip2.mp4" --props='{"nhip":2}'`. Hình chạy theo timeline mới vì mọi beat đọc mốc từ timeline. Người dùng duyệt thì bỏ `"nhip": 1` khỏi `script.json` rồi render vào thư mục bài như thường.
+- `BrandIntro` chiếm `[0, INTRO)`. Dòng đầu bắt đầu ở `INTRO + LEAD_IN`. Dòng sau = kết thúc dòng trước + `pauseAfter` của dòng trước (nếu có, ≤ 2 s) + nghỉ giữa dòng của nhịp (cùng beat; beat có `lineGap` thì dùng giá trị đó) hoặc + nghỉ giữa beat (sang beat mới).
+- Khoảng `pauseAfter` sau câu hỏi đoán: hình chỉ làm sáng lần lượt các khả năng đang hỏi, không lộ đáp án; đáp án vào ở đầu dòng sau.
+- Khoảng `pauseAfter` là **khoảng nhìn** (dòng có `show` đổi hình, `viet-kich-ban` › Không đọc vội): thay đổi của dòng chạy tiếp và kết thúc trong khoảng lặng đó (số chạy tới đích, đường vẽ xong). Dựng animation theo `endFrame` của dòng + khoảng nghỉ, không dồn nó xong trước khi lời dứt.
 - `BrandOutro` bắt đầu ở end dòng cuối + `TAIL`. `durationInFrames` = mốc đó + `OUTRO`.
 - Trường `speed` của beat chỉ ảnh hưởng B2 (độ dài audio); B3 không cần làm gì thêm.
 

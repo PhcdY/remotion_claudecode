@@ -10,6 +10,24 @@ Mỗi bản phát hành có một mục, bản mới nhất ở trên cùng. Ng�
 
 ## Chưa phát hành
 
+### Chung (mọi môn)
+
+**Có gì mới**
+- Giọng đọc có chỗ thở: nghỉ giữa hai câu dài hơn (0,45 giây thay cho 0,25), giữa hai đoạn 1 giây, và được dừng lời một chút cho người xem kịp nhìn hình vừa đổi. Video làm trước giữ nhịp cũ.
+- Có công cụ "nghe nhịp bằng máy" sau khi tạo giọng: in lời đọc kèm dấu `|` ở đúng chỗ giọng đã dừng, báo câu bị ngắt lệch, câu đọc liền qua dấu phẩy, câu nói quá nhanh để nghe lại.
+- Nghe được nhịp cả bài trước khi dựng hình: ghép giọng đã tạo với đúng các khoảng nghỉ của video, thử thêm chỗ dừng cho người xem nhìn hình mà không tốn lượt tạo giọng. Nhịp được canh cả hai phía, không vội mà cũng không lê thê; tốc độ giọng giữ nguyên.
+- Codex làm theo cách mở, cách kết bạn nói cho từng video (mở bằng định nghĩa, không cần câu hỏi…) thay vì kéo về khung "mở bằng câu hỏi". Bảng nội dung nhắc lại yêu cầu của bạn và phần nào làm yêu cầu đó.
+
+**Sửa lỗi**
+- Video không còn bị nén lời cho ngắn: thời lượng là kết quả của nhịp nói chậm, rõ; thiếu thời gian thì cắt ý phụ hoặc đề xuất tách video.
+- Thơ, văn, danh ngôn, lời nhân vật được đọc đúng từng chữ, không bị chèn thêm "Và", "Còn"… cho liền mạch. Kiểm tra kịch bản báo lỗi khi lời đọc câu trích khác nguyên văn.
+
+### Ngữ văn
+
+**Sửa lỗi**
+- Thơ được đọc theo nhịp thơ (thất ngôn 4/3, lục bát…), không theo dấu phẩy của bản in: "Này của Xuân Hương, mới quệt rồi" thay cho "Này, của Xuân Hương mới quệt rồi". Chữ trên hình vẫn giữ dấu câu gốc. Kiểm tra kịch bản báo lỗi khi đặt chỗ ngắt sai nhịp.
+- Câu thơ không bị thêm bớt chữ; luật nối câu chỉ áp cho lời bình, không áp cho câu trích.
+
 ## Bản 5 — 2026-11-27
 
 Nội dung được ưu tiên hơn thời lượng: video bài học và mọi video Văn được dài tới 6 phút. Lời giảng Văn bớt máy móc, và giọng đọc không còn ngắt lệch ở dấu phẩy.

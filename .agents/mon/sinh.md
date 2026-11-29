@@ -45,6 +45,7 @@ Sinh học là môn của sự chuyển động sống, mọi cơ chế đều g
 ---
 
 ### Mở đầu bằng Câu hỏi Hiện tượng Đời sống (Hook)
+> Gợi ý mặc định (tầng 3). Người dùng đã nói cách mở cho video này (`yeuCau`) thì theo người dùng, không dùng mục này (`viet-kich-ban` › mục 0, thứ tự khi xung đột). Mở đầu không nhất thiết là câu hỏi.
 - Mở video bằng một hiện tượng sinh học gần gũi nhưng kích thích tò mò tột độ:
   - *Tại sao cây cổ thụ cao cả trăm mét vẫn đưa được nước từ gốc lên ngọn mà không cần bất kì máy bơm điện nào?*
   - *Tại sao tim của chúng ta co bóp 100.000 lần mỗi ngày, suốt 80 năm mà không một giây biết mỏi?*

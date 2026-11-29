@@ -7,6 +7,16 @@ export const INTRO = 1.6; // BrandIntro
 export const LEAD_IN = 0.3;
 export const GAP_LINE = 0.25;
 export const GAP_BEAT = 0.6;
+/**
+ * Nhịp 2 (28/11/2026, góp ý "đọc bị vội"): 0,25 s giữa hai dòng chỉ bằng một dấu phẩy, hết câu nghe như hết vế.
+ * Mặc định nhịp 2. Video làm trước ngày này ghi `"nhip": 1` trong script.json để render lại không lệch.
+ * Sửa ở đây thì sửa cả NHIP trong scripts/check_script.py.
+ */
+export const NHIP = {
+  1: { line: GAP_LINE, beat: GAP_BEAT, maxLineGap: 0.5 }, // maxLineGap: check_script cảnh báo lineGap vượt mức
+  2: { line: 0.45, beat: 1.0, maxLineGap: 0.8 },
+} as const;
+export const nhipOf = (script: { nhip?: number }) => NHIP[script.nhip === 1 ? 1 : 2];
 export const TAIL = 1.0;
 export const OUTRO = 2.5; // BrandOutro
 
@@ -16,12 +26,16 @@ export type ScriptLine = {
   quoteSource?: string;
   speak?: string;
   caption?: string;
-  /** nghỉ thêm sau dòng (giây), vd. sau câu hỏi đoán */
+  /** nghỉ thêm sau dòng (giây, ≤ 2): câu hỏi đoán, khoảng nhìn sau thay đổi hình, câu trích */
   pauseAfter?: number;
   /** thay đổi trên hình ở dòng này (định dạng mới) */
   show?: string;
   /** cụm từ trong speak: thay đổi `show` vào đúng lúc giọng nói tới cụm này */
   cue?: string;
+  /** dòng đọc nguyên văn chữ của người khác (thơ, văn, danh ngôn): chữ của speak trùng chữ của text */
+  docNguyenVan?: boolean;
+  /** dòng đọc thơ: chỗ giọng ngắt theo số chữ, vd. "4/3" */
+  nhipTho?: string;
 };
 export type ScriptBeat = {
   id: string;
@@ -34,7 +48,7 @@ export type ScriptBeat = {
   /** khoảng nghỉ riêng giữa các dòng của beat (giây), vd. đoạn giải thích khó; mặc định GAP_LINE */
   lineGap?: number;
 };
-export type Script = { slug: string; title: string; beats: ScriptBeat[] };
+export type Script = { slug: string; title: string; beats: ScriptBeat[]; nhip?: number; moDauTrucTiep?: boolean };
 
 type ManifestLine = { beat: string; line: number; file: string; text: string };
 type Manifest = { slug: string; lines: ManifestLine[] };
@@ -163,11 +177,13 @@ const layoutTimeline = (
   wordsOf: (bi: number, li: number, dur: number) => Word[],
 ): Timeline => {
   const f = (sec: number) => Math.round(sec * FPS);
-  let t = INTRO + LEAD_IN;
+  const gap = nhipOf(script);
+  const intro = script.moDauTrucTiep ? 0 : INTRO;
+  let t = script.moDauTrucTiep ? 0 : intro + LEAD_IN;
   const beats: TBeat[] = script.beats.map((b, bi) => {
-    if (bi > 0) t += GAP_BEAT;
+    if (bi > 0) t += gap.beat;
     const lines = b.lines.map((l, li) => {
-      if (li > 0) t += b.lineGap ?? GAP_LINE;
+      if (li > 0) t += b.lineGap ?? gap.line;
       const start = t;
       t += durations[bi][li];
       const line = {
@@ -183,7 +199,7 @@ const layoutTimeline = (
     return { id: b.id, startFrame: lines[0].startFrame, endFrame: 0, lines };
   });
 
-  const introFrames = f(INTRO);
+  const introFrames = f(intro);
   const outroStart = f(t + TAIL);
   const durationInFrames = Math.ceil((t + TAIL + OUTRO) * FPS);
   // Beat kéo dài tới lúc beat sau bắt đầu (gồm khoảng nghỉ); beat đầu từ hết intro, beat cuối tới outro.

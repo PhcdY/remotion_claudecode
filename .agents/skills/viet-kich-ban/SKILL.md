@@ -19,6 +19,7 @@ Lý do và lời góp ý gốc của từng luật: `.agents/lessons.md`.
 - **Tầng 1 — sáu phép thử dưới đây**: kết quả người xem phải đạt. CỨNG: trượt là lỗi. Không gói môn, không ngoại lệ nào tắt được.
 - **Tầng 2 — mặc định**: mọi luật khác trong skill (≤ 3 cảnh, hook ≤ 20 s, độ dài 2:30–4:00 / bài học 2:30–6:00, một ví dụ xuyên suốt, "Khung nội dung"…). Đây là *cách thường đạt* phép thử. Gói môn chỉ thay được khi ghi trong mục **"Thay luật chung"** của gói (ngưỡng số thì thêm ở `.agents/mon/<mon>.json › thayLuat`). Gói nói khác luật chung mà không có trong mục đó → làm theo luật chung, ghi vào "Chỗ còn nghi ngờ".
 - **Tầng 3 — gợi ý** (thực đơn hình, mẫu câu, component): dùng, hoặc tự đề xuất cách khác ở điểm duyệt.
+- **Thứ tự khi xung đột**: tầng 1 > **ý người dùng cho video này** (`yeuCau`, mục Đầu vào) > gói môn > luật chung. Người dùng nói rõ muốn mở, kết, sắp xếp thế nào (mở bằng định nghĩa, không cần câu hỏi, không cần giải đáp…) thì đó là khung của video này, không phải ngoại lệ phải xin. Ngày 28/11/2026 người dùng góp ý: agent vẫn mở bằng câu hỏi theo khung chung (hoặc theo mục mở đầu cũ của gói môn) dù họ đã nói cách khác.
 
 | # | Phép thử (CỨNG) | SAI đã gặp | ĐÚNG | Kiểm bằng |
 |---|---|---|---|---|
@@ -36,10 +37,13 @@ Lý do và lời góp ý gốc của từng luật: `.agents/lessons.md`.
    - `"daPhuDaDuyet": {"K4": "b05, nói 'cộng hết lại bằng không'"}`: mục của thẻ có trong video nhưng nói bằng lời khác cụm từ khóa;
    - `"ngoaiLeDaDuyet": {"b03-l02 thuat-ngu:clo": "lý do"}`: bộ kiểm báo lỗi mà phép thử vẫn đạt (khóa = `<nơi> <mã trong ngoặc vuông của lỗi>`).
 3. **Gặp tình huống không luật nào nói tới** → hỏi ở điểm duyệt. Không đứng hình, không đoán im lặng.
-4. **Người dùng yêu cầu điều trái một luật đã chốt** (vd. "ghi chú 'Mô hình minh hoạ' ở góc", "để công thức ở cuối", "dùng tên natri") → không làm theo im lặng, không từ chối: nêu luật trong một câu kèm lý do, đề xuất cách đạt đúng mục đích người dùng muốn, rồi hỏi. Người dùng vẫn muốn → làm theo, ghi vào `ngoaiLeDaDuyet` (nếu bộ kiểm báo lỗi) và vào báo cáo. Luật tầng 1 (sai kiến thức) thì nói rõ là sai, không làm theo.
+4. **Người dùng yêu cầu khác luật chung**:
+   - Khác **luật tầng 2, 3** (cách mở, cách kết, thứ tự phần, có hook/giải đáp/câu hỏi đoán hay không, số cảnh, độ dài, mẫu câu; vd. "mở bằng định nghĩa", "để công thức ở cuối", "không cần câu hỏi mở đầu") → **làm theo**. Không hỏi lại, không đề xuất kéo về khung mặc định. Ghi yêu cầu vào `"yeuCau"`. Nếu thấy một rủi ro thật cho người xem, nêu một dòng ở "Chỗ còn nghi ngờ" của Bảng nội dung, nhưng vẫn làm theo yêu cầu.
+   - Đụng **tầng 1** (vd. "dùng tên natri" trái thuật ngữ SGK — P4; chữ quá nhỏ — P5; bỏ một bước giải thích — P1) → nói rõ phép thử nào trượt, đề xuất cách đạt đúng mục đích người dùng muốn, rồi hỏi. Người dùng vẫn muốn → làm theo, ghi `ngoaiLeDaDuyet` (nếu bộ kiểm báo lỗi) và ghi vào báo cáo. Sai kiến thức (P0) thì nói rõ là sai và không làm theo.
 
 **Báo cáo B1 phải dán** (mỗi dòng có/không + chỗ):
 ```
+Yêu cầu người dùng (yeuCau): … — từng ý làm ở phần nào / không có yêu cầu riêng
 P0 Bảng nội dung đã duyệt: có/không · mục bỏ/đã duyệt khác lời: … · check_script: … lỗi
 P1 Đã theo dõi người xem từng dòng; dòng dùng thứ chưa dạy: … (không có / đã sửa)
 P2 Dòng 1 của b01 cho thấy thứ trong tiêu đề: có/không · vật nào chưa có tên: …
@@ -60,6 +64,7 @@ P5 text dài > 35 ký tự: …
 ## Đầu vào
 
 Người dùng đưa: **chủ đề** + **ý bản chất muốn nói** (+ kỳ thi, độ dài, ghi chú nếu có).
+- **Đọc ý người dùng trước mọi khung** (28/11/2026). Gạch ra mọi điều prompt nói về *cách làm* video: mở bằng gì, kết thế nào, thứ tự phần, dùng ví dụ nào, độ dài, điều không muốn. Chép nguyên văn vào `"yeuCau"` của `script.json` (một chuỗi; nhiều ý nối bằng " · "). Những gì `yeuCau` nói là khung của video này. Khung nội dung, Bước 0 và mục mở đầu của gói môn chỉ dùng cho phần người dùng không nói tới. Prompt không nói gì về cách làm → bỏ trống `yeuCau`, dùng khung mặc định. Khi có `yeuCau`, `check_script` in nó lên đầu và chỉ in các cảnh báo về khung mặc định (beat đầu, `GIẢI ĐÁP`, câu khép) để tham khảo, không tính là cảnh báo.
 - **Xác định loại video** (`"loai"` trong `script.json`; không chắc → hỏi, ghi `trang-thai.json` `"dangCho": "loai-video"` — AGENTS.md › Trạng thái):
   - **Video bài học** (`"bai-hoc"`): prompt nêu tên một bài/chủ đề SGK ("phản ứng oxi hoá – khử", "tính đơn điệu"). Nội dung = **thẻ bài học** của bài đó (mục "Thẻ bài học" dưới đây). Tiêu đề **chứa** tên bài; hook ≤ 20 s chỉ là cửa vào, không thay chủ đề.
   - **Video hiện tượng** (`"hien-tuong"`): prompt nêu một câu hỏi/hiện tượng cụ thể ("vì sao đinh đổi màu?"). Nội dung = phần kiến thức đủ để trả lời câu đó. Vẫn trình Bảng nội dung.
@@ -79,7 +84,7 @@ Người dùng đưa: **chủ đề** + **ý bản chất muốn nói** (+ kỳ 
 
 ### Bước 0 — Tìm ý (trước dàn ý)
 
-1. **Nghĩ 6–8 hiện tượng mở đầu** (video bài học: hook có thể là hiện tượng, một câu đề thi, hoặc một cách hiểu sai phổ biến — chọn cái cuốn nhất), chấm từng cái (0–2 mỗi tiêu chí): đúng thật, có nguồn · gây tò mò, nêu được thành câu hỏi trong 15–20 s · qua ba phép thử của yêu cầu 1 · có hình cụ thể để dựng · kết được bằng một đáp án cụ thể (con số, kết luận nhìn thấy) · khớp lời hứa của tiêu đề. Chọn cái cao điểm nhất; giữ 2 phương án dự phòng.
+1. **Nghĩ 6–8 cách mở đầu** — chỉ khi `yeuCau` chưa nói cách mở. Cách mở có thể là hiện tượng, câu đề thi, cách hiểu sai phổ biến, một tình huống, một khẳng định gây bất ngờ, hay đi thẳng vào hình trung tâm; không nhất thiết là câu hỏi. Chấm từng cái (0–2 mỗi tiêu chí): đúng thật, có nguồn · cho người xem lý do để xem trong 15–20 s · qua ba phép thử của yêu cầu 1 · có hình cụ thể để dựng · kết được bằng một đáp án cụ thể (con số, kết luận nhìn thấy) · khớp lời hứa của tiêu đề. Chọn cái cao điểm nhất; giữ 2 phương án dự phòng.
 2. **Chốt hình trung tâm và khoảnh khắc "à ra thế"**: một hình mang được ý bản chất (vd. kính lúp quanh điểm, dấu của tử và mẫu) và khoảnh khắc người xem *thấy* ra lý do. Thiết kế ngược từ khoảnh khắc này: mọi beat trước nó chuẩn bị đủ thứ để nó "nổ".
 3. **Cách hiểu sai phổ biến** của chủ đề (nếu có): học sinh hay nghĩ gì, đề thi hay bẫy gì.
 
@@ -88,6 +93,7 @@ Người dùng đưa: **chủ đề** + **ý bản chất muốn nói** (+ kỳ 
 Phần lớn lỗi người dùng bắt được là lỗi dàn ý; viết xong lời mới phát hiện thì phải làm lại B1–B3.
 
 **Mở đầu dàn ý bằng *Bảng nội dung*** (phép thử P0). Agent **không tự quyết** video nói gì, bỏ gì; agent **nêu rõ** để người dùng duyệt. Bảng viết **cho người dùng đọc**, bằng lời thường — không cần hiện mã thẻ, số beat, số giây từng phần. Cần có:
+- **theo yêu cầu của bạn** (khi có `yeuCau`): nhắc lại từng ý người dùng đã nói về cách làm, và phần nào của video làm ý đó;
 - loại video (bài học theo bài nào / hiện tượng) và **ý xuyên suốt** (một câu);
 - các phần của video: *sẽ giải thích gì* · *người xem sẽ thấy gì*;
 - hook (hiện tượng / câu đề thi / cách hiểu sai) và nguồn kiểm chứng;
@@ -98,7 +104,7 @@ Ví dụ đã được người dùng khen (Hóa 10, Bài 13):
 ```
 Video "Phản ứng oxi hoá – khử — Hóa 10" đi theo mạch: hiểu số oxi hoá → nhận ra ai nhường, ai nhận electron → dùng bảo toàn electron để cân bằng phương trình.
 | Phần | Sẽ giải thích gì? | Người xem sẽ thấy gì? |
-| 1. Câu hỏi mở đầu | Vì sao đinh iron trong dung dịch copper(II) sulfate có lớp copper bám lên? | Cốc có tên chất; lớp đỏ nâu xuất hiện trên đinh |
+| 1. Mở đầu | Vì sao đinh iron trong dung dịch copper(II) sulfate có lớp copper bám lên? | Cốc có tên chất; lớp đỏ nâu xuất hiện trên đinh |
 | 3. Số oxi hoá là gì? | Quy ước electron để xác định số oxi hoá | Cặp electron chung trong nước được quy về nguyên tử hút mạnh hơn, rồi mới hiện số oxi hoá |
 | … | … | … |
 Ước tính 6–7 phút → đề xuất chia hai video: (1) Số oxi hoá; (2) Phản ứng oxi hoá – khử. Chưa chốt thay cho bạn.
@@ -132,7 +138,7 @@ Theo schema và quy tắc bên dưới. File đã tồn tại → hỏi trước
 
 ### Bước 3 — Gọt, kiểm, báo cáo
 
-1. **Vòng gọt**: đọc lại từng dòng, bỏ từ thừa, câu nhắc lại không kèm hình mới, ý phụ; mục tiêu gọn ~10% số ký tự `speak`. Không cắt mắt xích "vì sao", không cắt hình so sánh.
+1. **Vòng gọt chữ, không gọt nhịp**: đọc lại từng dòng, bỏ từ thừa, câu nhắc lại không kèm hình mới, ý phụ. Không đặt chỉ tiêu bớt ký tự. Thời gian gọt được thì trả lại cho chỗ nghỉ và khoảng nhìn (`speak` › Không đọc vội), không dùng để nhồi thêm ý. Không cắt mắt xích "vì sao", không cắt hình so sánh.
 2. **Đọc mạch**: đọc liên tiếp câu đầu của mọi beat — phải nghe thành một mạch nhân quả.
 3. **Theo dõi người xem**: đi từng dòng, ghi "lúc này người xem đang nhìn gì, đã hiểu gì, đang thắc mắc gì, hình trả lời thế nào". Dòng nào dùng thứ chưa giải thích → chèn bước thiếu.
 4. `python scripts/check_script.py <slug>` — **lỗi phải bằng 0**; từng cảnh báo hoặc sửa, hoặc ghi lý do giữ.
@@ -154,6 +160,8 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
   "bai": "Bài 1. Tính đơn điệu và cực trị của hàm số",
   "exams": ["THPTQG", "TSA", "HSA"],
   "loai": "bai-hoc",                     // "bai-hoc" | "hien-tuong" (Đầu vào › Xác định loại video)
+  "yeuCau": "mở bằng định nghĩa · không cần câu hỏi đoán",  // TUỲ CHỌN: nguyên văn ý người dùng về cách làm video (Đầu vào); đứng trên khung mặc định
+  // "nhip": 1 chỉ có ở video làm trước 28/11/2026 (nghỉ 0,25 s / 0,6 s). Kịch bản mới bỏ trống = nhịp 2 (0,45 s giữa dòng, 1,0 s giữa beat)
   "boQuaDaDuyet": ["K10"],               // TUỲ CHỌN, CHỈ khi người dùng đã duyệt: mục thẻ bài học được bỏ
   "daPhuDaDuyet": {"K4": "b05, nói 'cộng lại bằng không'"},  // TUỲ CHỌN, đã duyệt: mục có nhưng nói lời khác
   "ngoaiLeDaDuyet": {"b03-l02 thuat-ngu:clo": "lý do"},        // TUỲ CHỌN, đã duyệt: bộ kiểm báo nhầm (mục 0 › Lối thoát)
@@ -164,7 +172,7 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
       "section": "HIỆN TƯỢNG",           // nhãn bên dưới
       "keyword": "Nhưng vì sao?",        // câu chốt trên hình nếu cần, ≤ 6 từ, được dùng $...$; có thể để ""
       "visual": "cảnh, bố cục, thành phần lúc beat bắt đầu", // quy tắc `visual`
-      "lineGap": 0.5,                    // TUỲ CHỌN: nghỉ giữa các dòng (giây, ≤ 0,5), chỉ cho chuỗi "vì sao"
+      "lineGap": 0.7,                    // TUỲ CHỌN: nghỉ giữa các dòng (giây, ≤ 0,8), chỉ cho chuỗi "vì sao"
       "lines": [
         {
           "show": "MỘT thay đổi trên hình ở dòng này, vd. 'tô đoạn (1; 3) màu tăng'; không đổi: 'giữ nguyên'",
@@ -173,7 +181,10 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
           "at": "vật mà text gắn vào, vd. 'đỉnh (3; 6)' — bắt buộc khi có text",
           "speak": "lời đọc, không ký hiệu",
           "caption": "TUỲ CHỌN: phụ đề khi `speak` có phiên âm ký hiệu",
-          "pauseAfter": 1.5              // TUỲ CHỌN: nghỉ thêm sau dòng (giây, ≤ 2), chỉ sau câu hỏi đoán
+          "quoteSource": "TUỲ CHỌN: nguồn khi text trích nguyên văn (tác giả, tác phẩm, nguồn đã đối chiếu)",
+          "docNguyenVan": true,          // TUỲ CHỌN: dòng đọc nguyên văn chữ của người khác; speak trùng từng chữ với text (Câu trích đọc nguyên văn)
+          "nhipTho": "4/3",              // TUỲ CHỌN, dòng đọc thơ: chỗ giọng ngắt theo số chữ; dấu câu trong speak chỉ ở đúng các chỗ này
+          "pauseAfter": 1.5              // TUỲ CHỌN: nghỉ thêm sau dòng (giây, ≤ 2): câu hỏi đoán; khoảng nhìn ≤ 1 s, hiếm, khi hình còn chạy sau lúc lời dứt (`speak` › Không đọc vội); câu trích
         }
       ]
     }
@@ -187,7 +198,7 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
 
 Đây là cách thường đạt sáu phép thử ở mục 0. Thứ tự và số phần tuỳ chủ đề; làm khác một yêu cầu dưới đây thì đề xuất theo mục 0 › Lối thoát. Số thứ tự được skill khác dẫn tới, giữ nguyên:
 
-1. **Mở bằng một hiện tượng thật chưa có lời giải** (beat `HIỆN TƯỢNG`, ≤ 20 s): hiện tượng, ứng dụng, fun fact trong đời sống/khoa học/lịch sử mà chính ý bản chất của video giải thích được ở mức THPT; nêu thành **câu hỏi**, giữ đáp án tới cuối.
+1. **Mở đầu cho người xem lý do để xem** (beat `HIỆN TƯỢNG`, ≤ 20 s; `yeuCau` nói cách mở khác thì theo `yeuCau`). Mặc định là một hiện tượng thật chưa có lời giải: hiện tượng, ứng dụng, fun fact trong đời sống/khoa học/lịch sử mà chính ý bản chất của video giải thích được ở mức THPT. Câu hỏi là **một** cách nêu, không phải cách duy nhất. Cũng có thể mở bằng một tình huống, một khẳng định gây bất ngờ, một câu đề thi, hoặc đi thẳng vào hình trung tâm. Mở bằng câu hỏi thì giữ đáp án tới cuối.
    - **Đúng thật**: kiểm bằng nguồn tin cậy, ghi nguồn trong dàn ý. Không bịa, không phóng đại, không gán cho kiến thức vai trò nó không có ngoài thực tế. Không tìm được → báo người dùng.
    - **Ba phép thử**: *đúng bậc khái niệm* (lời giải không cần kiến thức bậc trên cái đang dạy) · *kiến thức cần thiết* (bỏ kiến thức của video đi, người xem không tự trả lời được bằng lẽ thường) · *đại lượng hiển nhiên* (thứ gán cho khái niệm đúng là nó một cách trực tiếp, không phải đi qua một định luật chưa dạy).
    - Lý do người xem cần quan tâm phải rõ trong **30 giây đầu**. Không mở bằng "Hôm nay chúng ta học…".
@@ -214,7 +225,7 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
     - vẫn trong ví dụ xuyên suốt (dạng bài kể lại bằng chính nhân vật của video);
     - **chuyển sang đề thi là bước khó**: thứ phần trước chưa dạy (một số → một hàm, đổi ví dụ, giá trị âm…) cần dòng riêng trước khi dùng — mẫu ở gói môn;
     - kết luận rút ra phải có hình so sánh cụ thể, không chỉ đọc bằng lời; không liệt kê nhiều dạng bài; không bịa đề thật, không ghi năm/mã đề.
-12. **Kết bằng giải đáp rồi câu chốt**:
+12. **Kết bằng giải đáp rồi câu chốt** (mở đầu đặt ra điều gì thì kết khép đúng điều đó; `yeuCau` nói cách kết khác thì theo `yeuCau`):
     - beat `GIẢI ĐÁP` quay lại đúng hiện tượng mở đầu (cùng hình), giải bằng kiến thức vừa giảng, nói rõ bước nào dùng ý nào;
     - trả lời thẳng câu hỏi mở đầu bằng **đáp án cụ thể** (số có nguồn), rồi gọi tên nó bằng kiến thức vừa học; số mở và kết **nhất quán**;
     - **dòng cuối nghe như kết**: câu kết luận ≤ ~15 từ, khẳng định, mở bằng từ khép lại ("Vậy…", "Nói gọn lại…", "Đó là lý do…"); không ý mới, không câu hỏi, không "tiếp theo".
@@ -226,7 +237,7 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
 **Chuỗi "vì sao" là bước khó nhất, chậm nhất**:
 - **mỗi mắt xích một dòng** (≤ ~12 từ, 0–1 chỗ ngắt), có con số hoặc dấu cụ thể nhìn thấy trên hình, rồi một dòng nói lại bằng lời thường;
 - **ít nhất 2 beat**, cắt ý khác để bù;
-- "chậm" = **chia nhỏ nhịp**, không phải nói chậm: thêm dòng, giới thiệu từng thành phần riêng, có câu hỏi dẫn ("Còn bên trái thì sao?"), có câu chốt; được đặt `lineGap` ≤ 0,5;
+- "chậm" = **chia nhỏ nhịp**, không phải nói chậm: thêm dòng, giới thiệu từng thành phần riêng, có câu hỏi dẫn ("Còn bên trái thì sao?"), có câu chốt; được đặt `lineGap` ≤ 0,8;
 - lập luận **đi thẳng từ thứ học sinh nhớ** (công thức, định luật hiện trên màn hình), không vòng qua con số trung gian. Mẫu đã được chốt: gói môn.
 
 ## Phần nên có (khuyến nghị — dùng khi hợp, đừng ép)
@@ -313,7 +324,7 @@ Luật chung cho mọi môn; gói môn có thể thay (vd. Toán: mô hình tr�
 Nội dung tương đương ý của dòng, đọc tự nhiên. **Không chứa ký hiệu** (`$ \ ^ _ { } = + / ' √ < >`) — script B2 chặn. Ngoại lệ duy nhất: thẻ `<en>…</en>` bọc tiếng Anh đọc nguyên văn bằng giọng Anh (môn Anh, gói `anh.md` › mục 5; trong thẻ được dùng dấu nháy của `don't`). Cách đọc ký hiệu, công thức, tên riêng: **xem gói môn `.agents/mon/<mon>.md`** (mặc định nói theo nghĩa, không đọc chữ cái; các quy tắc phiên âm bắt buộc để Vivibe không đọc sai được script `check_script.py` kiểm tra tự động).
 
 **Viết cho tai nghe**:
-- **Ít chỗ ngắt**: mỗi `,` `.` `:` `?` `...` giữa dòng làm giọng dừng ≈ 0,3–0,4 s. Mỗi dòng **≤ 2 chỗ ngắt, nên là 1**; câu ≤ ~20 từ; mỗi dòng thường là một câu.
+- **Ít chỗ ngắt**: mỗi `,` `.` `:` `?` `...` giữa dòng làm giọng dừng ≈ 0,3–0,4 s. Mỗi dòng **≤ 2 chỗ ngắt, nên là 1**; câu ≤ ~20 từ; mỗi dòng thường là một câu. Ít dấu không có nghĩa là dồn chữ: một dòng dài liền một hơi thì giọng tự chọn chỗ thở và có thể ngắt sai. Dòng chứa hai ý thì tách thành hai dòng (Không đọc vội).
 - Dấu phẩy chỉ ở ranh giới cụm nghĩa lớn nhất, ngay trước phần quan trọng nhất. Không tách danh từ khỏi phần bổ nghĩa, số khỏi đơn vị.
 - **Mỗi chỗ ngắt chỉ có một cách đọc** (27/11/2026, Lý: "Tốc độ giảm đều, nên…" bị đọc thành "Tốc độ giảm, đều nên…"). Giọng TTS ngắt theo cụm từ nó quen, dấu phẩy chỉ là gợi ý. Phép thử: đọc liền chữ cuối vế trước với chữ đầu vế sau. Nếu hai chữ ghép thành một cụm quen ("đều nên", "lại thì", "cũng là", "vẫn phải"), giọng có thể ngắt lệch một chữ và câu đổi nghĩa. Sửa theo thứ tự:
   1. Đưa từ nối lên đầu câu: "**Vì** tốc độ giảm đều, xe chuyển động chậm dần đều."
@@ -325,6 +336,15 @@ Nội dung tương đương ý của dòng, đọc tự nhiên. **Không chứa 
 - Từ chuyển ý ("Vậy thì", "Nhưng", "Tức là", "Để ý") để câu dính thành mạch; chúng cũng tính là chỗ ngắt.
 - Không chèn thẻ điều khiển (`<break>`…). Nhịp chỉ đến từ dấu câu và cách viết.
 - **Chống đều đều** (13/11/2026, Sinh: "giọng đều đều, dễ buồn ngủ"): giọng TTS đọc mọi câu cùng một khuôn thì nghe như ru ngủ. Trong mỗi beat, câu **dài ngắn xen nhau** (có một câu ngắn ≤ 6 từ chốt ý: "Đó chính là oxygen."), và có **một chỗ đổi giọng**: câu hỏi người xem tự đặt ("Vậy oxygen đi đâu?"), từ chuyển ý đối lập ("Nhưng", "Ngược lại"), hoặc `...` trước chữ chốt. Tránh chuỗi 3+ dòng liền cùng khuôn "X là Y" / "X đi vào Y" (`check_script` cảnh báo `[van-noi:cung-khuon]`). Liệt kê nhiều tên (các lần chuyển thể, các loại lực) thì đi theo cặp thuận–ngược và đổi cách nói từng câu: "Rắn chảy thành lỏng gọi là nóng chảy. / Còn lỏng đông lại thành rắn thì gọi là đông đặc."
+
+**Không đọc vội** (28/11/2026, chung: "thời lượng vẫn thường bị rút ngắn, đọc bị vội"). Số đo trên video Lý 12 bài 4–6: giọng nói 5,3 âm tiết/giây, nghỉ giữa hai câu 0,25 s, tức bằng một dấu phẩy, nên hết câu nghe như hết vế. Ba bài SGK gói trong 4:22 dù trần là 6:00. Gốc rễ: luật cũ chỉ chặn một phía (câu ngắn, ít ngắt, gọt ký tự, trần thời lượng), không luật nào chặn đọc vội. Phép thử: sau mỗi thay đổi trên hình, người xem có kịp **nhìn** nó trước khi lời nói sang ý sau không; sau mỗi ý nặng, người xem có kịp **nghĩ** không.
+- **Thời lượng là kết quả của nhịp, không phải chỉ tiêu.** Nội dung cần bao lâu để nói chậm, rõ thì dùng bấy lâu, trong trần thời lượng. Không đủ thời gian thì cắt ý phụ hoặc đề xuất tách video, không nén lời.
+- **Nhịp 2 là mặc định** (`src/components/timeline.ts`): 0,45 s giữa hai dòng, 1,0 s giữa hai beat. Kịch bản mới không ghi `"nhip"`.
+- **Khoảng nhìn — hiếm, không phải mặc định.** Nhịp 2 đã đủ cho hầu hết các dòng. Ngày 29/11/2026 người dùng nghe so sánh ba bản của cùng một đoạn: nhịp 1 thì vội; nhịp 2 thì "vừa"; nhịp 2 cộng khoảng nhìn 1–1,5 s ở 6/18 dòng thì quá chậm. Chỉ đặt `pauseAfter` 0,5–1 s khi hình **còn đang chạy sau lúc lời dứt** và người xem phải thấy nó chạy xong mới hiểu dòng sau: số chạy tới đích, vật tan hết, đường vẽ xong ở khoảnh khắc "à ra thế". Hình đổi xong trong lúc đang nói thì không cần. Không đặt cho dòng có `show` "giữ nguyên" (`check_script` cảnh báo).
+- **Một dòng một ý**: dòng dồn hai ý (định nghĩa kèm số liệu, nguyên nhân kèm kết quả kèm tên gọi) thì tách thành hai dòng. Mỗi chỗ tách có một khoảng nghỉ thật mà không phải thêm dấu phẩy.
+- **Đoạn liền hơi**: số âm tiết giữa hai dấu câu. Đo trên 204 đoạn của hai video (Lý, Sử): đoạn ≤ 7 âm tiết giọng không tự dừng lần nào, 8–15 âm tiết tự dừng khoảng 13%, ≥ 16 âm tiết tự dừng 35%, tức giọng tự chọn chỗ thở và có lúc tách một cụm ("nóng | chảy"). Đoạn ≥ 16 âm tiết, thường là câu định nghĩa dài hoặc câu đọc số dài, thì tách dòng nếu nó dồn hai ý, hoặc đặt dấu phẩy ở ranh giới cụm nghĩa lớn nhất ("Nước có nhiệt dung riêng, bốn nghìn một trăm tám mươi…"). `check_script` gom các dòng này vào một cảnh báo `[nhip:lien-hoi]`.
+- **Chặn cả hai phía.** Không đổi tốc độ giọng để chữa vội (người dùng 22/10 và 28/11/2026: chỉnh tốc độ dễ thành đọc quá chậm, còn tai hại hơn). Nhịp đến từ chỗ nghỉ và cách chia dòng. Khoảng nhìn chỉ đặt ở chỗ hình thật sự cần xem, không rải mọi dòng: lặng quá thì video rời rạc, người xem sốt ruột. `nhip_doc.py` báo cả hai đầu: tỉ lệ lặng trong phần lời dưới 21% là vội, trên 28% là chậm (mốc chốt bằng nghe so sánh 29/11/2026), và beat nào dồn hơn hẳn hoặc lặng quá so với cả bài.
+- **Đo và nghe sau B2**: `py scripts/nhip_doc.py <slug>` in tốc độ nói, tỉ lệ lặng và chỗ giọng dừng thật. `py scripts/nghe_nhip.py <slug>` ghép audio với đúng khoảng nghỉ của video để nghe nhịp trước khi dựng hình; `--nhin "b08-l02=1"` thử khoảng nhìn mà chưa sửa kịch bản (skill `tao-audio` › Bước 3).
 
 **Văn nói, không văn viết** (17/11/2026, Lý 12 Bài 1: "chuyển động của hạt phấn hoa: chuyển động Brao-nơ" nghe rời, không tự nhiên). Lời đọc là **lời giảng**, không phải chữ trên slide đọc to lên. Phép thử: đọc to câu đó như đang giảng cho một học sinh ngồi cạnh — câu nào mình sẽ không nói ra miệng như thế thì viết lại.
 - **Không dùng dấu `:` trong `speak`** (`check_script` cảnh báo `[van-noi:hai-cham]`). Mắt đọc `:` như dấu "bằng", tai chỉ nghe một chỗ dừng, nên hai vế rời nhau và mất quan hệ giữa chúng. Nói bằng từ:
@@ -342,6 +362,12 @@ Nội dung tương đương ý của dòng, đọc tự nhiên. **Không chứa 
 - **Từ của sách, không của lời giảng** — đổi sang từ thường: "khác biệt ấy" → "khác nhau ở chỗ nào"; "lực đẩy trội lên" → "chúng lại đẩy nhau ra"; "dấu vết gián tiếp" → "không thấy phân tử, nhưng thấy được dấu vết"; "không thể gán một nhiệt độ…" → "không có một nhiệt độ…"; "nhằm", "do đó", "bởi lẽ", "đối với", "được xem là", "hay nói cách khác" → "để", "nên", "vì", "với", "là", "tức là" (`check_script` cảnh báo `[van-noi:tu-van-viet]`). Thuật ngữ SGK cần dạy thì giữ đúng (P0, P4), chỉ đổi phần câu quanh nó. "Xét" trong Toán được dùng khi đang giải bài ("Xét lúc năm giây…").
 - **Điều kiện nói một lần rồi giữ ngầm**: "ở áp suất chuẩn", "bỏ qua ma sát" nói ở dòng đầu tiên cần nó, đặt đầu câu; các dòng sau không chèn lại vào giữa câu. "Đun tiếp ở áp suất khí quyển chuẩn, nước sôi khoảng một trăm độ xê." → "Đun tiếp tới khoảng một trăm độ xê, nước bắt đầu sôi."
 - **Từ nối mở beat phải đúng quan hệ** ("Mạch nhân quả giữa các beat"): "Nhưng" chỉ khi thật sự đối lập; ý cộng thêm thì "Không chỉ thế, …" / "… còn …"; ý chuyển sang trường hợp khác thì "Còn … thì sao?". Không chèn "Nhưng" chỉ để có từ nối.
+
+**Câu trích đọc nguyên văn** (P0 — đúng nội dung; 28/11/2026, Văn: agent thêm từ nối vào câu thơ, danh ngôn cho "liền mạch"). Chữ của người khác (thơ, văn, danh ngôn, lời nhân vật lịch sử, điều luật, đề thi trích nguyên văn) **không phải lời giảng**. Mọi luật viết `speak` ở trên **không áp** cho nó: từ nối, câu đủ chủ ngữ, ≤ 2 chỗ ngắt, câu ≤ 20 từ, không `:`, đổi từ văn viết, cụm sáo, mỗi chỗ ngắt một cách đọc.
+- Dòng đọc câu trích ghi `"docNguyenVan": true` + `quoteSource`. `text` là câu trích, `speak` đọc **đúng từng chữ** của `text`. Chỉ được chỉnh **dấu câu** để giọng ngắt đúng nhịp; không thêm, bớt, đổi hay đảo chữ nào. **Thơ đọc theo nhịp thơ, không theo dấu câu của bản in**: `text` giữ dấu câu gốc, còn dấu câu bên trong `speak` chỉ đặt ở chỗ ngắt nhịp, ghi trong `"nhipTho"` (vd. `"4/3"`; bảng nhịp theo thể thơ ở gói `van.md` › mục 5).
+- Lời dẫn và từ nối ("Và", "Còn", "nhưng", "Vẫn con đường ấy…") đặt ở **dòng trước hoặc dòng sau**, không ghép vào dòng trích.
+- Câu dài quá một dòng → chia theo câu, vế của chính tác giả, mỗi phần một dòng `docNguyenVan`; không tóm lại.
+- Máy kiểm: `check_script` báo lỗi `[nguyen-van]` khi chữ của `speak` khác `text`. Nó cảnh báo `[nguyen-van:chen-chu]` hoặc `[nguyen-van:lech-chu]` khi dòng có `quoteSource` mà lời đọc là câu trích bị thêm hay đổi chữ. Môn Văn: cảnh báo thêm khi câu chưa có trong `references/van/`.
 
 ### `caption` (tuỳ chọn)
 
@@ -373,6 +399,7 @@ Ghi `keyword: ""` khi hình và lời đã chốt đủ ý. Chỉ dùng câu ch�
 - **Video hiện tượng: 2:30 – 4:00** (cả intro/outro). Vượt 4:00 → báo kèm đề xuất ý phụ có thể cắt.
 - **Video bài học: 2:30 – 6:00.** Thời lượng thêm dành cho bước giải thích khó và đủ mục của thẻ, không dành cho ý phụ. Vượt 6:00 → đề xuất **tách video** (mỗi phần có hook và lời giải riêng), không cắt mục của thẻ. Lý do trần 6:00: người xem video học tập dừng ở khoảng 6 phút dù video dài bao nhiêu (Guo, Kim, Rubin 2014 — 6,9 triệu lượt xem edX).
 - Người dùng yêu cầu khác → theo người dùng. Gói môn được thay ngưỡng (mục "Thay luật chung" của gói).
+- Khoảng thời lượng là trần và sàn để soát, không phải đích để nén lời vào (`speak` › Không đọc vội). Ước lượng của `check_script` đã tính khoảng nghỉ của nhịp và `pauseAfter`.
 - Giọng Vivibe ≈ 20 ký tự/giây (đo 19–22/10/2026, đo lại 27/11/2026: 20,5) → **≈ 2700–4300 ký tự `speak`** (bài học ≈ 2700–6500). Hiện tượng 8–16 beat, bài học có thể tới ~22; `HIỆN TƯỢNG` ≤ 20 s, `GIẢI ĐÁP` 15–30 s, không beat nào > 40 s. `check_script.py` ước lượng sẵn.
 
 ## Checklist (phần `check_script.py` không kiểm được)
@@ -383,7 +410,8 @@ Ghi `keyword: ""` khi hình và lời đã chốt đủ ý. Chỉ dùng câu ch�
 - [ ] Mọi mệnh đề, công thức, số liệu trong `text` và `visual` đúng; có tính toán thì kiểm bằng Python/sympy, không tính nhẩm. Hình khớp số (điểm nằm trên đồ thị, dấu từng khoảng…).
 - [ ] Không kiến thức ngoài chương trình; không dạy công cụ bài khác; không giảng lại bài trước. Thuật ngữ khớp SGK (gói môn).
 - [ ] Hiện tượng đúng thật, có nguồn, qua ba phép thử; lý do quan tâm rõ trong 30 giây đầu.
-- [ ] `GIẢI ĐÁP` giải đúng hiện tượng đó, đáp án cụ thể có nguồn, số mở–kết nhất quán; dòng cuối là câu kết luận khép lại câu hỏi mở đầu.
+- [ ] `GIẢI ĐÁP` giải đúng hiện tượng đó, đáp án cụ thể có nguồn, số mở–kết nhất quán; dòng cuối khép lại điều mở đầu đặt ra (hoặc kết theo `yeuCau`).
+- [ ] `yeuCau` (nếu có): từng ý người dùng nói về cách làm đều có trong video, đúng như họ nói; không bị kéo về khung mặc định.
 - [ ] Có hình trung tâm và khoảnh khắc "à ra thế"; các beat trước chuẩn bị đủ cho nó.
 
 **Không nhảy bước**
@@ -402,5 +430,7 @@ Ghi `keyword: ""` khi hình và lời đã chốt đủ ý. Chỉ dùng câu ch�
 - [ ] Ở mỗi dấu phẩy, chữ hai bên không ghép thành cụm quen; dòng `[ngat:hai-cach]` đã viết lại hoặc đưa vào nghe thử.
 - [ ] Đã đọc to từng dòng như đang giảng: không dấu `:`, gọi tên bằng "gọi là…", câu đủ chủ ngữ, không danh từ hoá, điều kiện không lặp giữa câu (`speak` › Văn nói, không văn viết).
 - [ ] Câu định nghĩa và câu giải thích lần đầu một khái niệm chỉ dùng từ thường; không từ hiếm, từ chuyên ngành ngoài bài, từ văn chương bay bổng (Style › Lời định nghĩa).
+- [ ] Không đọc vội: thay đổi hình nào cần xem cũng có khoảng nhìn; dòng dồn hai ý đã tách; không nén lời để vừa thời lượng.
+- [ ] Câu trích (thơ, văn, danh ngôn, lời nhân vật) có `docNguyenVan`, đọc đúng từng chữ; lời dẫn ở dòng riêng.
 - [ ] Câu hỏi đoán (nếu có) cụ thể, trả lời được bằng mắt, có `pauseAfter`, đáp án ở dòng sau, đã đưa vào danh sách nghe thử.
 - [ ] Ký hiệu môn học, danh pháp, quy tắc phiên âm: đã đối chiếu chính xác theo gói môn `.agents/mon/<mon>.md`.

@@ -14,7 +14,7 @@ Chỉ áp cho video Văn. Giọng đọc giữ nguyên luật chung (trung tính
 | `dung-video` › quy tắc 9 (một thay đổi mỗi dòng) | Từ được bôi và phản ứng của tranh tính là **một** thay đổi. Một hành động có thể chạy qua nhiều dòng; `show` ghi điểm bắt đầu và lúc dừng | mọi video | Hình phải diễn cùng lời · người dùng · 23/11/2026 |
 | `viet-kich-ban` › Câu hỏi đoán 1–2 lần | 2–3 lần, trả lời bằng thao tác trên hình (mục 1 › Hình kể chuyện, ý 4) | mọi video | Thêm chỗ cho người xem tự nghĩ · người dùng · 23/11/2026 |
 | `viet-kich-ban` › Độ dài 2:30–4:00 (video hiện tượng) | 2:30–6:00 cho **mọi** video Văn (≈ 2700–6500 ký tự `speak`). Thời gian thêm dành cho đọc – bình – đọc lại và khoảng lặng sau câu trích, không dành cho ý phụ; vượt 6:00 thì đề xuất tách video | mọi video | Lời bình cần chỗ để câu chữ thấm, khoảng lặng và đọc lại làm video dài ra · người dùng · 27/11/2026 |
-| `viet-kich-ban` › `pauseAfter` chỉ sau câu hỏi đoán | Dòng đọc nguyên văn ngữ liệu (có `quoteSource`) được `pauseAfter` 0,8–1,5 s | mọi video | Câu thơ cần một khoảng lặng để thấm trước khi phân tích · người dùng · 27/11/2026 |
+| `viet-kich-ban` › `pauseAfter` chỉ sau câu hỏi đoán | Dòng đọc nguyên văn ngữ liệu (`docNguyenVan`, có `quoteSource`) được `pauseAfter` 0,8–1,5 s | mọi video | Câu thơ cần một khoảng lặng để thấm trước khi phân tích · người dùng · 27/11/2026 |
 
 Ngưỡng số cảnh, thời lượng, số ký tự ghi ở `.agents/mon/van.json`.
 
@@ -67,7 +67,7 @@ Ngưỡng số cảnh, thời lượng, số ký tự ghi ở `.agents/mon/van.j
 
 ### Hành văn: lời bình, không lời phân loại (chốt 27/11/2026)
 
-Luật `speak` chung (văn nói, ≤ 2 chỗ ngắt, câu ≤ ~20 từ, không xưng hô) vẫn giữ. Mục này thêm cái riêng của Văn: người xem phải **nghe ra chỗ hay của câu chữ**, không chỉ biết nó tên là gì.
+Luật `speak` chung (văn nói, ≤ 2 chỗ ngắt, câu ≤ ~20 từ, không xưng hô) vẫn giữ **cho lời bình**. Mục này cũng chỉ nói về lời bình. **Câu thơ, câu văn, danh ngôn của người khác không phải lời bình**: đọc nguyên văn từng chữ, ghi `"docNguyenVan": true`, không áp luật nào ở đây (`viet-kich-ban` › Câu trích đọc nguyên văn; 28/11/2026 người dùng góp ý agent thêm từ nối vào cả thơ và danh ngôn). Mục này thêm cái riêng của Văn: người xem phải **nghe ra chỗ hay của câu chữ**, không chỉ biết nó tên là gì.
 Nguồn tham khảo: Poetry Unbound (đọc – bình – đọc lại), hướng dẫn viết cho radio của CBC (nối câu bằng hình ảnh, không sến), Wikipedia "Signs of AI writing" và skill `viet-nhu-nguoi` (cụm sáo, khen chung).
 
 1. **Cảm trước, giải thích sau, gọi tên cuối.** Thứ tự cho mỗi chỗ phân tích: đọc ngữ liệu → để người xem tự cảm (câu hỏi đoán hoặc một nhận xét về cảm giác) → chỉ ra chữ tạo nên cảm giác đó (bôi, mục 3.4) → nói vì sao chữ đó làm được thế → gọi tên biện pháp hay thuật ngữ nếu bài cần. **Câu chốt nói câu văn làm được gì**, không dừng ở tên biện pháp.
@@ -80,9 +80,9 @@ Nguồn tham khảo: Poetry Unbound (đọc – bình – đọc lại), hướn
    | "Không có việc gì xảy ra, chỉ có dáng vẻ của cảnh, đó là miêu tả." | "Không có việc gì xảy ra. Câu văn chỉ dừng lại để ngắm con đường." (nhãn *miêu tả* hiện cạnh con đường) |
    | "Cảnh không đổi, lòng người đổi, đó là biểu cảm." | "Con đường vẫn thế. Cái lạ nằm trong lòng đứa trẻ." (nhãn *biểu cảm*) |
    | Câu kết đọc lại cả bảng: "kể là tự sự, tả là miêu tả, bộc lộ là biểu cảm." | Một câu trả lời hook; ba nhãn đã có trên hình tự làm phần tổng kết. |
-3. **Đọc – bình – đọc lại.** Ngữ liệu chính được đọc nguyên văn trọn câu trước khi phân tích, và **đọc lại một lần** sau khi đã phân tích xong ý lớn đó (hoặc ở GIẢI ĐÁP). Lần đọc lại, các vệt bôi và nhãn đã có trên hình, người xem nghe ra điều lần đầu chưa thấy. Mỗi video đọc lại tối đa 2 chỗ. Dòng đọc lại giữ nguyên `speak`, `text`, `quoteSource` của lần đầu.
-4. **Câu trích có khoảng lặng.** Dòng đọc nguyên văn ngữ liệu có `pauseAfter` 0,8–1,5 s (mục 0); câu thơ ngắt theo nhịp thơ (mục 5). Lời giảng không chung một dòng với câu trích: câu trích một dòng, lời bình dòng sau.
-5. **Nối câu bằng thứ câu trước để lại.** Câu sau mở bằng chữ hoặc hình ảnh mà câu trước vừa nói tới ("…con đường làng dài và hẹp." → "Con đường dài, kéo tít về phía xa."). Đó là mạch của bài bình. Không mở bằng "Tiếp theo", "Ngoài ra", "Bên cạnh đó".
+3. **Đọc – bình – đọc lại.** Ngữ liệu chính được đọc nguyên văn trọn câu trước khi phân tích, và **đọc lại một lần** sau khi đã phân tích xong ý lớn đó (hoặc ở GIẢI ĐÁP). Lần đọc lại, các vệt bôi và nhãn đã có trên hình, người xem nghe ra điều lần đầu chưa thấy. Mỗi video đọc lại tối đa 2 chỗ. Dòng đọc lại giữ nguyên `speak`, `text`, `quoteSource`, `docNguyenVan` của lần đầu.
+4. **Câu trích có khoảng lặng.** Dòng đọc nguyên văn ngữ liệu ghi `"docNguyenVan": true` và có `pauseAfter` 0,8–1,5 s (mục 0); câu thơ đọc theo nhịp thơ, ghi `nhipTho` (mục 5). Lời giảng không chung một dòng với câu trích: câu trích một dòng, lời bình dòng sau.
+5. **Nối câu bằng thứ câu trước để lại.** Câu sau mở bằng chữ hoặc hình ảnh mà câu trước vừa nói tới ("…con đường làng dài và hẹp." → "Con đường dài, kéo tít về phía xa."). Đó là mạch của bài bình. Không mở bằng "Tiếp theo", "Ngoài ra", "Bên cạnh đó". Luật này áp cho **lời bình**. Câu trích không được thêm chữ để nối ("Và lần này…" ✗): việc nối nằm ở dòng lời bình đứng trước hoặc sau câu trích.
 6. **Nói cụ thể, không khen chung.** Phép thử: thay tên một tác phẩm khác vào câu mà câu vẫn đúng → câu rỗng, viết lại bằng chữ, hình ảnh có thật trong bài. Cụm sáo kiểu văn mẫu (`check_script` cảnh báo `[van:cum-sao]`):
    | Không nói | Nói thay bằng |
    |---|---|
@@ -184,6 +184,33 @@ Muốn bôi thì trên hình phải có chữ để bôi: **B1 ghi rõ câu nào
 }
 ```
 
+Dòng này là **lời bình** trong lúc câu gốc còn trên hình, nên không có `docNguyenVan`. Dòng **đọc** câu gốc thì:
+
+```json
+{
+  "show": "Câu gốc hiện ở vùng sạch, tranh giữ yên",
+  "text": "Mẹ tôi âu yếm nắm tay tôi dẫn đi",
+  "at": "phía trên hai mẹ con",
+  "speak": "Mẹ tôi âu yếm nắm tay tôi dẫn đi.",
+  "quoteSource": "Tác giả, tác phẩm, nguồn đã đối chiếu",
+  "docNguyenVan": true,
+  "pauseAfter": 1
+}
+```
+
+Dòng đọc **câu thơ** thêm `nhipTho`; `speak` đặt dấu phẩy ở chỗ ngắt nhịp, `text` giữ dấu câu bản in:
+
+```json
+{
+  "text": "Này của Xuân Hương mới quệt rồi.",
+  "speak": "Này của Xuân Hương, mới quệt rồi.",
+  "nhipTho": "4/3",
+  "quoteSource": "Hồ Xuân Hương, Mời trầu",
+  "docNguyenVan": true,
+  "pauseAfter": 0.8
+}
+```
+
 - `cue` nằm nguyên văn trong `speak`; cụm bôi nằm nguyên văn trong `text`. `QuoteMarker` báo lỗi khi cụm bôi không có trong câu.
 - Dòng đọc nguyên văn hoặc nhắc tên tác phẩm có "tôi" sẽ bị `check_script` cảnh báo xưng hô. Cảnh báo này bỏ qua được khi "tôi" là chữ của tác giả; lời giảng của video vẫn không xưng hô.
 
@@ -201,7 +228,20 @@ Môn Văn **không có đại lượng vật lý**, áp dụng các quy chuẩn 
 ## 5. Đọc ký hiệu, tên riêng (B2)
 
 1. **Ngắt nhịp thơ & nhịp câu**:
-   - Bắt buộc dùng dấu phẩy `,` hoặc `...` để ép giọng đọc AI ngắt đúng nhịp thơ (2/2/3, 4/3, 3/3).
+   - **Đọc theo nhịp thơ, không theo dấu câu của bản in** (29/11/2026, video thử "Mời trầu": "Này, của Xuân Hương mới quệt rồi" bị đọc thành "Này [ngắt] của Xuân Hương mới quệt rồi", nghe như văn xuôi, đọc vội). Dấu phẩy trong bản in có khi trùng chỗ ngắt nhịp, có khi không; người đọc thơ vẫn ngắt theo nhịp. Vì vậy hai trường tách việc:
+     - `text` (trên hình) giữ nguyên chữ **và dấu câu** của bản gốc;
+     - `speak` giữ nguyên chữ, còn dấu câu bên trong câu **chỉ đặt ở chỗ ngắt nhịp**. Dấu phẩy của bản in không rơi vào chỗ ngắt nhịp thì bỏ khỏi `speak`; chỗ ngắt nhịp không có dấu thì thêm `,`. Dấu cuối câu giữ như bản gốc.
+   - Mỗi dòng đọc thơ ghi **`"nhipTho"`**: các chỗ giọng ngắt, tính theo số chữ (âm tiết), vd. `"4/3"`. Tổng phải bằng số chữ của câu. Chỉ ghi chỗ ngắt chính mà giọng cần dừng; không ngắt mọi nhịp phụ ("2/2/3" đọc thành ba khúc nghe giật).
+   - Nhịp mặc định theo thể thơ, rồi chỉnh theo cụm nghĩa của chính câu đó, không cắt rời một cụm:
+
+     | Thể thơ | Nhịp đọc mặc định | Ví dụ |
+     |---|---|---|
+     | Thất ngôn (7 chữ: tứ tuyệt, bát cú) | 4/3; câu có cụm nghĩa khác thì 3/4 hoặc 2/2/3 | "Này của Xuân Hương / mới quệt rồi" — "Này" không tách riêng dù là tiếng gọi |
+     | Ngũ ngôn (5 chữ) | 2/3 hoặc 3/2 | |
+     | Lục bát | câu 6: 2/2/2 hoặc 3/3; câu 8: 4/4 hoặc 2/2/2/2 | "Trăm năm trong cõi / người ta" (4/2) khi cụm nghĩa đòi |
+     | Thơ tự do, thơ mới | theo cụm nghĩa và chỗ ngắt dòng của tác giả | |
+   - Không tách lẻ chữ đầu câu (1/6, 1/4…) trừ khi chính cụm nghĩa đòi thế và người dùng đã duyệt.
+   - `check_script` báo lỗi `[tho:nhip]` khi dấu câu bên trong `speak` không đúng chỗ `nhipTho`, hoặc tổng nhịp khác số chữ. Sau B2, `nhip_doc.py` báo câu thơ nào giọng không dừng ở chỗ ngắt nhịp (`THƠ THIẾU NHỊP`).
 2. **Khoảng dừng (`pauseAfter`)**:
    - Thêm `"pauseAfter": 1.5` sau các câu hỏi tư duy hoặc trước khi công bố đáp án đúng.
 3. **Phiên âm chuẩn xác**:
@@ -243,6 +283,8 @@ Môn Văn **không có đại lượng vật lý**, áp dụng các quy chuẩn 
 - [ ] Mỗi chỗ phân tích đi theo thứ tự cảm → chữ → vì sao → tên; câu chốt nói câu văn làm được gì (mục 1 › Hành văn).
 - [ ] Khuôn "…, đó là X" / "…, gọi là X" ≤ 2 lần; không cụm sáo, không câu thay tên tác phẩm khác vẫn đúng.
 - [ ] Ngữ liệu chính được đọc lại sau khi phân tích; dòng trích có khoảng lặng; lời bình không chung dòng với câu trích.
+- [ ] Mọi dòng đọc câu thơ có `nhipTho` đúng thể thơ và cụm nghĩa; dấu phẩy trong `speak` nằm đúng chỗ ngắt nhịp, không theo dấu câu bản in.
+- [ ] Mọi dòng đọc câu trích có `docNguyenVan`, `speak` đúng từng chữ của nguyên văn; không chữ nối nào chen vào thơ, văn, danh ngôn (`check_script` 0 lỗi `[nguyen-van]`).
 - [ ] Ngữ liệu đã đối chiếu, `quoteSource` ghi nguồn, tranh không trái câu gốc.
 - [ ] Mỗi ý lớn một khung hình; không có một tranh dùng suốt bài rồi chỉ zoom.
 - [ ] Lời nói hành động nào, hình diễn hành động đó.
