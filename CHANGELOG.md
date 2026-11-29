@@ -10,6 +10,10 @@ Mỗi bản phát hành có một mục, bản mới nhất ở trên cùng. Ng�
 
 ## Chưa phát hành
 
+## Bản 5.1 — 2026-11-29
+
+Giọng đọc có chỗ thở, không còn vội; Codex làm theo cách mở, cách kết bạn yêu cầu; thơ, văn, danh ngôn được đọc đúng từng chữ và thơ đọc đúng nhịp.
+
 ### Chung (mọi môn)
 
 **Có gì mới**
@@ -27,6 +31,14 @@ Mỗi bản phát hành có một mục, bản mới nhất ở trên cùng. Ng�
 **Sửa lỗi**
 - Thơ được đọc theo nhịp thơ (thất ngôn 4/3, lục bát…), không theo dấu phẩy của bản in: "Này của Xuân Hương, mới quệt rồi" thay cho "Này, của Xuân Hương mới quệt rồi". Chữ trên hình vẫn giữ dấu câu gốc. Kiểm tra kịch bản báo lỗi khi đặt chỗ ngắt sai nhịp.
 - Câu thơ không bị thêm bớt chữ; luật nối câu chỉ áp cho lời bình, không áp cho câu trích.
+
+### Các môn khác
+
+Không có thay đổi riêng.
+
+### Cần làm sau khi cập nhật
+
+- Video đang làm dở từ bản cũ (chưa có trong bộ khung) sẽ tự đổi sang nhịp mới khi dựng lại. Muốn giữ đúng nhịp cũ thì nói với Codex "giữ nhịp cũ cho video này" (Codex ghi `"nhip": 1` vào kịch bản).
 
 ## Bản 5 — 2026-11-27
 

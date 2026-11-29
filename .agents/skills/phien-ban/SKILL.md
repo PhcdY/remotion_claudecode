@@ -9,7 +9,7 @@ Người dùng làm video không biết Git và không lên GitHub. Họ chỉ n
 
 ## Khái niệm
 
-- **Bản phát hành** = một tag trên GitHub mà tên là số: `1`, `2`, `3`… (tag cũ `v1.0.0` tính là bản 1). Bỏ qua mọi tag khác (`old/*`, `archive/*`, `ban-cu-...`).
+- **Bản phát hành** = một tag trên GitHub mà tên là số: `1`, `2`, `3`…, hoặc bản bổ sung `5.1`, `5.2` (tag cũ `v1.0.0` tính là bản 1). So sánh theo giá trị số: `5` < `5.1` < `5.2` < `6`; không so như chữ. Bỏ qua mọi tag khác (`old/*`, `archive/*`, `ban-cu-...`).
   Bản mới nhất = số lớn nhất, **so theo số chứ không theo chữ** (`10` > `9`). Mọi bản phát hành đều dùng được, không cần kiểm tra thêm.
 - Tag chỉ gồm số dễ bị Git hiểu nhầm thành mã commit, nên **luôn gọi đầy đủ** `refs/tags/<tên>` trong lệnh.
 - **Mô tả của từng bản** nằm trong `CHANGELOG.md`, mục `## Bản <số> — <ngày>`. Bản mới chưa tải về thì đọc bằng `git show refs/tags/<số>:CHANGELOG.md`.

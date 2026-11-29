@@ -95,7 +95,7 @@ Chỉ sử dụng các tag chuẩn sau (viết thường):
 | **Người dùng đổi bản thế nào** | (Không dùng trực tiếp) | Nói với Codex trong khung chat, skill `phien-ban` lo phần Git (mục 4.5). |
 
 ### 4.2. Đánh số Phiên bản
-- Tag phát hành **chỉ là số**, tăng dần 1 đơn vị: `1`, `2`, `3`… Bản mới nhất là số lớn nhất.
+- Tag phát hành **chỉ là số**: bản lớn tăng 1 đơn vị (`1`, `2`, `3`…); bản bổ sung nhỏ giữa hai bản lớn dùng số thập phân (`5.1`, `5.2`). So sánh theo giá trị số: `5` < `5.1` < `5.2` < `6`. Bản mới nhất là số lớn nhất.
 - Tag cũ `v1.0.0` được tính là **bản 1**, nên bản phát hành tiếp theo là `2`.
 - Không dùng tên tag dạng số cho việc khác. Tag lưu trữ dùng tiền tố chữ (`archive/...`, `old/...`), skill `phien-ban` tự bỏ qua chúng.
 - **Mỗi bản phải có mục mô tả trong `CHANGELOG.md`**. Người làm video không lên GitHub, nên Codex chỉ đọc được mô tả từ file này.
