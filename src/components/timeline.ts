@@ -28,6 +28,8 @@ export type ScriptLine = {
   caption?: string;
   /** nghỉ thêm sau dòng (giây, ≤ 2): câu hỏi đoán, khoảng nhìn sau thay đổi hình, câu trích */
   pauseAfter?: number;
+  /** giây đếm ngược cho học sinh tự làm (beat TỰ LÀM, 5–15 s): thay cho pauseAfter, hình dựng `TuLam` trong khoảng này */
+  tuLam?: number;
   /** thay đổi trên hình ở dòng này (định dạng mới) */
   show?: string;
   /** cụm từ trong speak: thay đổi `show` vào đúng lúc giọng nói tới cụm này */
@@ -47,8 +49,18 @@ export type ScriptBeat = {
   lines: ScriptLine[];
   /** khoảng nghỉ riêng giữa các dòng của beat (giây), vd. đoạn giải thích khó; mặc định GAP_LINE */
   lineGap?: number;
+  /** tên đề mục trên thẻ mở phần của video bài giảng (vd. "Điều kiện đủ để có cực trị"); thiếu thì dùng tên mặc định của section */
+  tieuDe?: string;
 };
-export type Script = { slug: string; title: string; beats: ScriptBeat[]; nhip?: number; moDauTrucTiep?: boolean };
+export type Script = {
+  slug: string;
+  title: string;
+  beats: ScriptBeat[];
+  nhip?: number;
+  moDauTrucTiep?: boolean;
+  /** video bài giảng: "bai-giang" | "luyen-tap" | "tron-bai" → có thẻ đề mục đánh số (viet-kich-ban › Khung bài giảng) */
+  phan?: string;
+};
 
 type ManifestLine = { beat: string; line: number; file: string; text: string };
 type Manifest = { slug: string; lines: ManifestLine[] };
@@ -193,7 +205,7 @@ const layoutTimeline = (
         audioSrc: audioSrc(bi, li),
         words: wordsOf(bi, li, durations[bi][li]).map((w) => ({ w: w.w, f: f(start + w.s) })),
       };
-      t += Math.min(Math.max(l.pauseAfter ?? 0, 0), 2);
+      t += l.tuLam ? Math.min(Math.max(l.tuLam, 0), 15) : Math.min(Math.max(l.pauseAfter ?? 0, 0), 2);
       return line;
     });
     return { id: b.id, startFrame: lines[0].startFrame, endFrame: 0, lines };

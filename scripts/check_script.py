@@ -69,6 +69,9 @@ CHARS_MIN, CHARS_MAX = 2700, 4300
 SECTIONS = {
     "HIỆN TƯỢNG", "CÂU HỎI", "GỐC RỄ", "TRỰC GIÁC", "BẢN CHẤT", "ĐỊNH NGHĨA",
     "CÔNG THỨC", "VÍ DỤ", "TRONG ĐỀ THI", "BẪY THƯỜNG GẶP", "GIẢI ĐÁP", "TỔNG KẾT",
+    # khung bài giảng (viet-kich-ban › Khung bài giảng): các đề mục hiện trên video thành thẻ mở phần
+    "KHỞI ĐỘNG", "KIẾN THỨC", "MINH HOẠ", "THỰC TẾ", "KIỂM TRA NHANH", "NHẮC LẠI", "DẠNG BÀI", "VÍ DỤ MẪU",
+    "TỰ LÀM", "LƯU Ý",
 }
 SAFE_ID = re.compile(r"^[a-z0-9_-]+$")
 MATH = re.compile(r"\$[^$]*\$")
@@ -194,9 +197,29 @@ DEFAULTS = {
 # 6:00 ≈ 360 s − ~37 s intro/outro + nghỉ ≈ 323 s audio × 20 ký tự/giây ≈ 6500 ký tự
 DEFAULTS_BY_LOAI = {"bai-hoc": {"canhToiDa": 5, "tongGiay": [150, 360], "kyTu": [2700, 6500]}}
 LOAI = ("bai-hoc", "hien-tuong")
+# Video bài giảng (viet-kich-ban › Khung bài giảng): một bài SGK thành chuỗi video theo tiết học.
+# "bai-giang" = khởi động → hình thành kiến thức → minh hoạ, thực tế → kiểm tra nhanh → tổng kết;
+# "luyen-tap" = nhắc lại → từng dạng (nhận dạng, phương pháp, ví dụ mẫu, tự làm) → tổng kết; "tron-bai" = bài nhỏ, gộp cả hai.
+# Trần 6:30: người xem video học tập giữ chân tới khoảng 6 phút (Guo, Kim, Rubin 2014), nên tách thay vì làm một video 10 phút.
+PHAN = ("bai-giang", "luyen-tap", "tron-bai")
+DEFAULTS_BY_PHAN = {
+    "bai-giang": {"canhToiDa": 6, "tongGiay": [240, 390], "kyTu": [3300, 5600], "beatToiDaGiay": 45},
+    "luyen-tap": {"canhToiDa": 8, "tongGiay": [240, 390], "kyTu": [2800, 5200], "beatToiDaGiay": 45},
+    "tron-bai": {"canhToiDa": 8, "tongGiay": [300, 480], "kyTu": [4200, 6800], "beatToiDaGiay": 45},
+}
+# đề mục phải có, theo số phần (đếm theo đoạn liền nhau cùng section, không đếm beat)
+PHAN_CAN = {
+    "bai-giang": [("KHỞI ĐỘNG", 1), ("KIẾN THỨC", 1), ("MINH HOẠ", 1), ("KIỂM TRA NHANH", 1), ("TỔNG KẾT", 1)],
+    "luyen-tap": [("NHẮC LẠI", 1), ("DẠNG BÀI", 2), ("VÍ DỤ MẪU", 2), ("TỰ LÀM", 2), ("TỔNG KẾT", 1)],
+    "tron-bai": [("KHỞI ĐỘNG", 1), ("KIẾN THỨC", 1), ("MINH HOẠ", 1), ("DẠNG BÀI", 1), ("VÍ DỤ MẪU", 1), ("TỰ LÀM", 1), ("TỔNG KẾT", 1)],
+}
+# đề mục có chữ tài liệu (lời giải, khung phương pháp, sơ đồ): text được dài hơn nhãn thường
+DOC_SECTIONS = {"KIẾN THỨC", "VÍ DỤ MẪU", "TỰ LÀM", "KIỂM TRA NHANH", "NHẮC LẠI", "DẠNG BÀI", "TỔNG KẾT", "LƯU Ý"}
+KHOI_DONG_TOI_DA = 50  # giây, cả phần KHỞI ĐỘNG
+TU_LAM_MIN, TU_LAM_MAX = 5, 15  # giây đếm ngược cho học sinh tự làm (dòng "tuLam")
 # video bài học được mở bằng hiện tượng, câu đề thi hoặc cách hiểu sai (viet-kich-ban › Video bài học)
 HOOK_SECTIONS_BAI_HOC = {"HIỆN TƯỢNG", "CÂU HỎI", "TRONG ĐỀ THI", "BẪY THƯỜNG GẶP", "GỐC RỄ"}
-EXAM_SECTIONS = {"TRONG ĐỀ THI", "BẪY THƯỜNG GẶP"}
+EXAM_SECTIONS = {"TRONG ĐỀ THI", "BẪY THƯỜNG GẶP", "LƯU Ý"}
 # P3: lời so sánh → hình phải cho thấy đúng chỗ giống/khác (danh sách để soát stills, không tính lỗi)
 COMPARE = re.compile(
     W_ + r"(giống|khác nhau|khác hẳn|khác với|mạnh hơn|yếu hơn|nhanh hơn|chậm hơn|lớn hơn|nhỏ hơn|nhiều hơn|ít hơn"
@@ -261,7 +284,7 @@ def load_goi(subject: str) -> tuple[dict, list[str]]:
         return {}, [f"{f.relative_to(ROOT)} không phải JSON hợp lệ: {e}"]
     probs = []
     for k in (data.get("thayLuat") or {}):
-        if k in LOAI:
+        if k in LOAI or k in PHAN:
             for kk in data["thayLuat"][k]:
                 if kk not in DEFAULTS:
                     probs.append(f"{f.name} › thayLuat.{k}: khóa '{kk}' không có (chỉ thay được: {', '.join(DEFAULTS)})")
@@ -289,13 +312,21 @@ def load_goi(subject: str) -> tuple[dict, list[str]]:
     return data, probs
 
 
-def limits(goi: dict, loai: str | None) -> dict:
+def limits(goi: dict, loai: str | None, phan: str | None = None) -> dict:
     lim = dict(DEFAULTS)
     lim.update(DEFAULTS_BY_LOAI.get(loai or "", {}))
     tl = goi.get("thayLuat") or {}
     lim.update({k: v for k, v in tl.items() if k in DEFAULTS})
     lim.update({k: v for k, v in (tl.get(loai or "") or {}).items() if k in DEFAULTS})
+    if phan:  # khung bài giảng đứng sau ngưỡng chung của gói; gói thay riêng cho phần thì ghi thayLuat.<phan>
+        lim.update(DEFAULTS_BY_PHAN[phan])
+        lim.update({k: v for k, v in (tl.get(phan) or {}).items() if k in DEFAULTS})
     return lim
+
+
+def runs(secs: list[str | None], name: str) -> int:
+    """Số đoạn liền nhau mang section `name` (một phần nhiều beat tính là một)."""
+    return sum(1 for i, x in enumerate(secs) if x == name and (i == 0 or secs[i - 1] != name))
 
 
 def term_hits(rules: list[dict], field: str, value: str):
@@ -347,7 +378,7 @@ def lesson_card(subject: str, s: dict) -> tuple[Path | None, list[tuple[str, str
     items: list[tuple[str, str, list[str]]] = []
     section = card.read_text(encoding="utf-8").split("## Từ khóa kiểm tra", 1)[1]
     for line in section.splitlines():
-        mm = re.match(r"\s*-\s*([KT]\d+)\s+([^:]+):\s*(.+)", line)
+        mm = re.match(r"\s*-\s*([KTD]\d+)\s+([^:]+):\s*(.+)", line)
         if mm:
             items.append((mm.group(1), mm.group(2).strip(), [a.strip() for a in mm.group(3).split("|") if a.strip()]))
     return card, items
@@ -561,9 +592,19 @@ def main() -> int:
     if loai is not None and loai not in LOAI:
         errors.append(f"loai '{loai}' không hợp lệ — chỉ 'bai-hoc' hoặc 'hien-tuong' (viet-kich-ban › Loại video)")
         loai = None
+    phan = s.get("phan")
+    if phan is not None and phan not in PHAN:
+        errors.append(f"phan '{phan}' không hợp lệ — chỉ {', '.join(PHAN)} (viet-kich-ban › Khung bài giảng)")
+        phan = None
+    if phan and loai != "bai-hoc":
+        errors.append('"phan" chỉ dùng cho video bài học ("loai": "bai-hoc")')
+        phan = None
+    if loai == "bai-hoc" and not phan:
+        warns.append('video bài học chưa ghi "phan" (bai-giang | luyen-tap | tron-bai) — đang soát theo khung cũ; '
+                     'video mới theo viet-kich-ban › Khung bài giảng')
     goi, goi_probs = load_goi(subject)
     errors += [f"gói môn: {p}" for p in goi_probs]
-    lim = limits(goi, loai)
+    lim = limits(goi, loai, phan)
 
     # Gợi ý voice theo môn học
     rec_voice = SUBJECT_VOICE_ROSTER.get(subject)
@@ -872,8 +913,9 @@ def main() -> int:
                     errors.append(f"{w}: text có lỗi rụng lệnh LaTeX '$ o$' — sửa thành ký tự Unicode '→' hoặc '\\\\to': {text}")
                 if subject in ('su', 'dia', 'van', 'ktpl', 'gtktpl') and re.search(r'\$\\to\$|\$\\rightarrow\$', text):
                     warns.append(f"{w}: môn xã hội nên dùng trực tiếp ký tự Unicode '→' thay vì LaTeX '$\\to$' để typography mượt mà: {text}")
-                if not is_pure_math(text) and visible_len(text) > 40:
-                    warns.append(f"{w}: text dài {visible_len(text)} ký tự (≤ ~35): {text}")
+                text_max = 80 if phan and sec in DOC_SECTIONS else 40  # chữ tài liệu của bài giảng (viet-kich-ban › Giọng và chữ)
+                if not is_pure_math(text) and visible_len(text) > text_max:
+                    warns.append(f"{w}: text dài {visible_len(text)} ký tự (≤ ~{text_max - 5}): {text}")
                 if text.rstrip().endswith(".") and not quoted_text:
                     warns.append(f"{w}: text là ghi chú, không dấu chấm cuối: {text}")
                 outside = MATH.sub(" ", text)
@@ -888,9 +930,20 @@ def main() -> int:
                 if text.strip() == speak.strip() and not quoted_text and not en_parts:
                     warns.append(f"{w}: text chép nguyên speak")
 
+            tu_lam = line.get("tuLam") or 0
+            if tu_lam:
+                if not isinstance(tu_lam, (int, float)) or not TU_LAM_MIN <= tu_lam <= TU_LAM_MAX:
+                    errors.append(f"{w}: tuLam {tu_lam} — số giây học sinh tự làm, {TU_LAM_MIN}–{TU_LAM_MAX} (viet-kich-ban › Tự làm thử)")
+                    tu_lam = 0
+                elif sec != "TỰ LÀM":
+                    warns.append(f"{w}: tuLam chỉ dùng trong beat TỰ LÀM (đề hiện đủ rồi mới đếm ngược)")
+                if pause:
+                    warns.append(f"{w}: có cả tuLam và pauseAfter — video chỉ dùng tuLam, bỏ pauseAfter")
+                    pause = 0
+
             chars = len(speak)
             total_chars += chars
-            bsec += chars / CHARS_PER_SEC + (pause or 0) + (gap if li > 0 else 0)
+            bsec += chars / CHARS_PER_SEC + (tu_lam or pause or 0) + (gap if li > 0 else 0)
             bsec += sum(song_ngu.gap_after(t) for _, t in segs[:-1])  # nghỉ ở chỗ đổi giọng
 
         if dots > 1:
@@ -956,6 +1009,8 @@ def main() -> int:
             keys = (norm_vi(kid), norm_vi(f"{kid} {name}"))
             if any(k in skipped for k in keys):
                 continue
+            if (phan == "bai-giang" and kid.startswith("D")) or (phan == "luyen-tap" and kid.startswith("K")):
+                continue  # mục này thuộc video kia của chuỗi bài giảng
             hit = next((covered[k] for k in keys if k in covered), None)
             if hit is not None:
                 approved.append(f"{kid} {name}: đã duyệt là có, nói bằng cách khác — {hit}")
@@ -966,8 +1021,10 @@ def main() -> int:
                     f"CHỈ KHI người dùng đã duyệt: bỏ mục → thêm \"{kid} {name}\" (hoặc \"{kid}\") vào \"boQuaDaDuyet\"; "
                     f"đã có nhưng nói bằng lời khác → \"daPhuDaDuyet\": {{\"{kid}\": \"beat nào, nói thế nào\"}}"
                 )
-                (warns if loai == "hien-tuong" else errors).append(msg)
-        if loai == "bai-hoc":
+                # chuỗi bài giảng: bẫy có thể nằm ở video kia của cùng bài → chỉ cảnh báo
+                soft = loai == "hien-tuong" or (phan in ("bai-giang", "luyen-tap") and kid.startswith("T"))
+                (warns if soft else errors).append(msg)
+        if loai == "bai-hoc" and phan not in ("bai-giang", "luyen-tap"):
             traps = [t for t in card_traps(card) if norm_vi(t) not in skipped]
             n_exam = sum(1 for b in beats if b.get("section") in EXAM_SECTIONS)
             if traps and n_exam < len(traps):
@@ -1013,11 +1070,36 @@ def main() -> int:
         first = beats[0].get("section")
         # khung mặc định (tầng 2): có yeuCau của người dùng thì chỉ in để tham khảo, không tính cảnh báo
         fw = frame_notes if yeu_cau else warns
-        if loai == "bai-hoc" and first not in HOOK_SECTIONS_BAI_HOC:
+        secs = [b.get("section") for b in beats]
+        if phan:
+            mo = "NHẮC LẠI" if phan == "luyen-tap" else "KHỞI ĐỘNG"
+            if first != mo:
+                fw.append(f"beat đầu là {first} — khung bài giảng ({phan}) mở bằng {mo}")
+            for name, n in PHAN_CAN[phan]:
+                if runs(secs, name) < n:
+                    fw.append(f"khung bài giảng ({phan}) cần ≥ {n} phần {name}, đang có {runs(secs, name)}")
+            if secs[-1] != "TỔNG KẾT":
+                fw.append(f"beat cuối là {secs[-1]} — khung bài giảng kết bằng TỔNG KẾT")
+            if phan == "luyen-tap" and "THỰC TẾ" in secs:
+                fw.append("THỰC TẾ thuộc video bài giảng; luyện tập dùng bài thuần kiến thức và đề thi")
+            # cặp ví dụ – tự làm (van Gog 2011): mỗi dạng có ví dụ mẫu thì có bài tự làm trước khi sang dạng sau
+            groups: list[list[str | None]] = []
+            for i, x in enumerate(secs):
+                if x == "DẠNG BÀI" and (i == 0 or secs[i - 1] != "DẠNG BÀI"):
+                    groups.append([])
+                elif groups:
+                    groups[-1].append(x)
+            for n, g in enumerate(groups, 1):
+                if "VÍ DỤ MẪU" in g and "TỰ LÀM" not in g:
+                    fw.append(f"dạng {n} có VÍ DỤ MẪU mà chưa có TỰ LÀM — mỗi ví dụ mẫu đi cặp với một bài tự làm cùng dạng")
+            kd = sum(t for _, sc_, t in beat_secs if sc_ == "KHỞI ĐỘNG")
+            if kd > KHOI_DONG_TOI_DA:
+                warns.append(f"phần KHỞI ĐỘNG ước tính {kd:.0f} s (≤ {KHOI_DONG_TOI_DA} s)")
+        elif loai == "bai-hoc" and first not in HOOK_SECTIONS_BAI_HOC:
             fw.append(f"beat đầu là {first} — khung mặc định mở bằng hiện tượng, câu đề thi hoặc cách hiểu sai")
         elif loai != "bai-hoc" and first != "HIỆN TƯỢNG":
             fw.append("beat đầu không phải HIỆN TƯỢNG (khung mặc định)")
-        if not any(b.get("section") == "GIẢI ĐÁP" for b in beats):
+        if not phan and not any(b.get("section") == "GIẢI ĐÁP" for b in beats):
             fw.append("không có beat GIẢI ĐÁP (khung mặc định)")
         last = (beats[-1].get("lines") or [{}])[-1].get("speak", "").strip()
         if last:
@@ -1037,7 +1119,8 @@ def main() -> int:
             warns.append(f"{bid}: GIẢI ĐÁP ước tính {bsec:.0f} s ({g0}–{g1} s)")
     c0, c1 = lim["kyTu"]
     t0, t1 = lim["tongGiay"]
-    split_hint = " — video bài học: không tự cắt mục của thẻ/bẫy thi; đề xuất tách video cho người dùng chọn" if loai == "bai-hoc" else ""
+    split_hint = (" — video bài học: không tự cắt mục của thẻ/bẫy thi; đề xuất tách video cho người dùng chọn"
+                  " (bài giảng: tách thành hai video bài giảng, hoặc chuyển bớt dạng sang video luyện tập)") if loai == "bai-hoc" else ""
     if not c0 <= total_chars <= c1:
         warns.append(f"tổng {total_chars} ký tự speak (nên {c0}–{c1})" + (split_hint if total_chars > c1 else ""))
     if not t0 <= total_sec <= t1:
@@ -1052,7 +1135,8 @@ def main() -> int:
     print(f"{rel}: {len(beats)} beat, {n_lines} dòng, {total_chars} ký tự speak, ước tính {total_sec // 60:.0f}:{total_sec % 60:02.0f}")
     loai_txt = loai or '(chưa ghi "loai" — coi là hiện tượng; video bài học ghi "loai": "bai-hoc")'
     card_txt = f" · thẻ bài học: {card.relative_to(ROOT)}" if card else ""
-    print(f"Loại video: {loai_txt}{card_txt}")
+    phan_txt = f" · phần: {phan}" if phan else ""
+    print(f"Loại video: {loai_txt}{phan_txt}{card_txt}")
     if voice_hint:
         print(f"👉 Gợi ý Voice: {voice_hint}")
     print(f"Nhịp {nhip}: nghỉ {gap_line:g} s giữa dòng, {gap_beat:g} s giữa beat")

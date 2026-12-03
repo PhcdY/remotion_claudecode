@@ -5,6 +5,7 @@ import { BeatProps, BeatShell, introFrames } from "./BeatShell";
 import { BrandFrame, BrandIntro, BrandOutro } from "./BrandFrame";
 import { LayoutProbe } from "./LayoutProbe";
 import { useKatexFonts } from "./MathText";
+import { sectionCardLabels } from "./SectionCard";
 import { colors, fontText } from "./theme";
 import { Script, TLine, Timeline, buildTimeline, findPhrase } from "./timeline";
 
@@ -47,6 +48,7 @@ export const ExplainerVideo: React.FC<{
   const { fps } = useVideoConfig();
   if (!timeline) return null;
   const sceneOf = (i: number) => script.beats[i]?.scene;
+  const cards = sectionCardLabels(script.beats, Boolean(script.phan));
 
   return (
     <BrandFrame logoFrom={timeline.introFrames} logoUntil={timeline.outroStart}>
@@ -67,6 +69,7 @@ export const ExplainerVideo: React.FC<{
           <Sequence key={b.id} name={b.id} from={b.startFrame} durationInFrames={b.endFrame - b.startFrame}>
             <BeatShell
               section={sb.section}
+              card={cards[i]}
               keyword={sb.keyword}
               lines={rel}
               subtitle={subtitle}
@@ -76,7 +79,7 @@ export const ExplainerVideo: React.FC<{
               <Visual
                 L={rel.map((l) => l.startFrame)}
                 E={b.lines.map((l) => l.endFrame - b.startFrame)}
-                T0={introFrames(sb.section, fps)}
+                T0={introFrames(sb.section, fps, cards[i])}
                 C={b.lines.map((l, li) => cueFrame(l, sb.lines[li].cue) - b.startFrame)}
                 cue={(li, phrase) => cueFrame(b.lines[li], phrase) - b.startFrame}
               />

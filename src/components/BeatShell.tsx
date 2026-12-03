@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { KeyTakeaway } from "./KeyTakeaway";
-import { SECTION_CARD_SECONDS, SectionCard, VISIBLE_SECTIONS } from "./SectionCard";
+import { SECTION_CARD_SECONDS, SectionCard, VISIBLE_SECTIONS, cardSeconds } from "./SectionCard";
 import { Subtitle, SubtitleLine } from "./Subtitle";
 import { layout } from "./theme";
 
@@ -29,8 +29,12 @@ export const ramp = (frame: number, a: number, b: number, easing = Easing.inOut(
   interpolate(frame, [a, Math.max(b, a + 1)], [0, 1], { ...clamp, easing });
 
 /** Số frame thẻ mở beat chiếm (0 nếu section không hiện cho người xem). */
-export const introFrames = (section: string, fps: number) =>
-  VISIBLE_SECTIONS.indexOf(section) >= 0 ? Math.round(SECTION_CARD_SECONDS * fps) : 0;
+export const introFrames = (section: string, fps: number, card?: string) =>
+  card !== undefined
+    ? Math.round(cardSeconds(card) * fps)
+    : VISIBLE_SECTIONS.indexOf(section) >= 0
+      ? Math.round(SECTION_CARD_SECONDS * fps)
+      : 0;
 
 /**
  * Khung chung của một beat: thẻ mở beat (nếu có) + hình + câu chốt + phụ đề.
@@ -39,6 +43,8 @@ export const introFrames = (section: string, fps: number) =>
  */
 export const BeatShell: React.FC<{
   section: string;
+  /** chữ trên thẻ mở beat do ExplainerVideo tính (sectionCardLabels); thiếu thì theo section như cũ */
+  card?: string;
   keyword: string;
   lines: SubtitleLine[];
   subtitle?: boolean;
@@ -50,10 +56,10 @@ export const BeatShell: React.FC<{
   /** false: beat sau cùng cảnh → hình không mờ đi ở cuối beat. */
   sceneOut?: boolean;
   children: React.ReactNode;
-}> = ({ section, keyword, lines, subtitle = true, sceneIn = true, sceneOut = true, children }) => {
+}> = ({ section, card, keyword, lines, subtitle = true, sceneIn = true, sceneOut = true, children }) => {
   const frame = useCurrentFrame();
   const { durationInFrames, fps } = useVideoConfig();
-  const t0 = introFrames(section, fps);
+  const t0 = introFrames(section, fps, card);
   const fadeIn = interpolate(frame, [0, 8], [0, 1], clamp);
   const fadeOut = interpolate(frame, [durationInFrames - 8, durationInFrames], [1, 0], clamp);
   const fade = fadeIn * fadeOut;
@@ -65,7 +71,7 @@ export const BeatShell: React.FC<{
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: sceneFade * visualIn }}>{children}</AbsoluteFill>
       <AbsoluteFill style={{ opacity: fade }}>
-      {t0 > 0 ? <SectionCard label={section} /> : null}
+      {t0 > 0 ? <SectionCard label={card ?? section} /> : null}
       {subtitle ? (
         <>
           <KeyTakeaway text={keyword} from={from} />
