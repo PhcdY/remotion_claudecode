@@ -1,7 +1,7 @@
-# Video AI — video giải thích bản chất (Remotion, nhiều môn)
+# Video AI — video bài giảng (Remotion, nhiều môn)
 
-Video 2:30–4:00, video bài học tới 6:00 (ưu tiên số một là dễ hiểu, không nhảy bước: bước khó được thêm thời gian, thiếu nữa thì cắt ý phụ), mặc định mở bằng một hook và kết bằng lời giải cho nó (người dùng nói cách mở, kết khác thì theo người dùng, ghi ở `"yeuCau"`), **ngang 16:9 (1920×1080, 30fps)**, giọng đọc tiếng Việt, giải thích *vì sao* chứ không chỉ *cái gì*.
-Hai loại video (`"loai"` trong `script.json`, không chắc thì hỏi): **video bài học** — dạy đủ một bài SGK theo *thẻ bài học* `references/<môn>/lop-<lớp>/bai-<NN>-….md`, tiêu đề chứa tên bài, hook ≤ 20 s chỉ là cửa vào; **video hiện tượng** — trả lời một câu "vì sao".
+**Video bài học là bài giảng đầy đủ một bài SGK**, theo trình tự một tiết học trên lớp: khởi động → hình thành kiến thức → luyện tập → tổng kết. Học xong, người xem phải làm được các dạng bài của bài đó. Một bài là **chuỗi video** 4:00–6:30 mỗi video (`"phan"`: `bai-giang` / `luyen-tap`; bài nhỏ `tron-bai` 5:00–8:00), có đề mục đánh số như tài liệu. Phần kiến thức vẫn dựng bằng hình động, không thành slide chữ (skill `viet-kich-ban` › Khung bài giảng). Ưu tiên số một là dễ hiểu, không nhảy bước. **Ngang 16:9 (1920×1080, 30fps)**, giọng đọc tiếng Việt, giải thích *vì sao* chứ không chỉ *cái gì*. Người dùng nói cách mở, kết, sắp xếp khác thì theo người dùng (ghi ở `"yeuCau"`).
+Hai loại video (`"loai"` trong `script.json`, không chắc thì hỏi): **video bài học** — chuỗi bài giảng dạy đủ một bài SGK theo *thẻ bài học* `references/<môn>/lop-<lớp>/bai-<NN>-….md`, tiêu đề chứa tên bài; **video hiện tượng** — video 2:30–4:00 trả lời một câu "vì sao" (mở bằng hiện tượng, kết bằng giải đáp).
 Dùng cho Toán, Lý, Hóa, Sinh, Sử, Địa…: luật riêng từng môn ở **gói môn** `.agents/mon/<mon>.md` (Toán: `toan.md`; môn mới tạo từ `_mau.md` cùng người dùng).
 **Mục tiêu duy nhất là trải nghiệm người xem.** Trước khi đề xuất hướng thiết kế mới: xem video mẫu được khen và nghiên cứu liên quan, tự phản biện.
 
@@ -9,7 +9,7 @@ Dùng cho Toán, Lý, Hóa, Sinh, Sử, Địa…: luật riêng từng môn ở
 - **Tầng 1 — sáu phép thử, CỨNG**: P0 đúng và đủ nội dung đã duyệt · P1 không nhảy bước (thấy trước, gọi tên sau) · P2 lúc nào cũng biết đang xem gì · P3 tắt tiếng và che chữ vẫn hiểu điều lời đọc khẳng định — hiểu nhờ hình, không nhờ chữ (khái niệm mới → hình mới) · P4 một khái niệm một tên · P5 chữ đọc được. Không gói môn, không ngoại lệ nào tắt được.
 - **Tầng 2 — mặc định**: mọi luật khác (số cảnh, thời lượng, bố cục…). Gói môn chỉ thay được trong mục **"Thay luật chung"** của gói; không ghi ở đó thì luật chung thắng.
 - **Tầng 3 — gợi ý**: thực đơn hình, component, mẫu câu.
-- **Thứ tự khi xung đột**: tầng 1 > **ý người dùng cho video này** (`yeuCau`) > gói môn > luật chung. Người dùng nói cách mở, kết, sắp xếp khác luật tầng 2/3 → làm theo, không hỏi lại.
+- **Thứ tự khi xung đột**: tầng 1 > **ý người dùng cho video này** (`yeuCau`) > gói môn > luật chung. Riêng video bài học: **Khung bài giảng đứng trên mục chiến lược, kể chuyện của gói môn** (gói môn góp mẫu dựng hình, thuật ngữ, ký hiệu, cách đọc; chiến lược "một nút thắt" của gói chỉ dùng để chọn hình cho phần MINH HOẠ). Người dùng nói cách mở, kết, sắp xếp khác luật tầng 2/3 → làm theo, không hỏi lại.
 - **Lối thoát**: thấy cách hay hơn mà luật chặn, công cụ báo nhầm, hoặc **người dùng yêu cầu điều đụng tầng 1** → nêu luật + lý do, đề xuất ở điểm duyệt (Bảng nội dung, storyboard), người dùng chọn. Không im lặng làm khác, không đoán.
 Dùng skill `remotion-best-practices` (đã cài trong `.agents/skills/`) cho mọi việc liên quan Remotion.
 
@@ -22,7 +22,7 @@ Dùng skill `remotion-best-practices` (đã cài trong `.agents/skills/`) cho m�
 Mỗi bước có một skill riêng trong `.agents/skills/`, đọc skill (và gói môn) trước khi làm bước đó:
 B1 `viet-kich-ban` → B3 nháp + storyboard (`dung-video` › Bước 2b) → B2 `tao-audio` → B3 hoàn thiện (`dung-video`).
 
-1. **Kịch bản** → skill `viet-kich-ban`: chủ đề + ý bản chất → loại video + thẻ bài học (chưa có thì soạn, người dùng duyệt) → tìm ý (hook, hình trung tâm) → dàn ý mở đầu bằng *Bảng nội dung* (người dùng duyệt)
+1. **Kịch bản** → skill `viet-kich-ban`: bài hoặc chủ đề → loại video + thẻ bài học (chưa có thì soạn, người dùng duyệt) → video bài học: chuỗi video, phần đang làm (`phan`), kiểu bài (`kieuBai`) → tìm ý (khởi động, hình trung tâm, dạng bài) → dàn ý mở đầu bằng *Bảng nội dung* (người dùng duyệt)
    → `src/videos/<slug>/script.json` → `py scripts/check_script.py <slug>` (0 lỗi). Người dùng chốt trước khi sang B2.
    (`src/videos/dao-ham-tiep-tuyen/` chỉ là dữ liệu mẫu để test B2/B3.)
 2. **Audio** → skill `tao-audio`: giọng clone trên Vivibe qua API, chạy `scripts/vivibe_tts.py`
@@ -87,12 +87,16 @@ Khi vào mỗi chặng (`tram`), khi dừng ở một cổng duyệt, và khi l�
   "subject": "toan",                   // gói môn trong .agents/mon/ (thiếu = toan)
   "lop": 12, "chuong": "Chương I. …", "bai": "Bài 1. …",  // theo SGK → thư mục video trong out/
   "yeuCau": "mở bằng định nghĩa · không cần câu hỏi đoán",  // (tuỳ chọn) nguyên văn ý người dùng về cách làm video; đứng trên khung mặc định
+  "phan": "bai-giang",                 // video bài học: "bai-giang" | "luyen-tap" | "tron-bai" (viet-kich-ban › Khung bài giảng)
+  "kieuBai": "khai-niem",              // video bài học: khai-niem | chat-doi-tuong | qua-trinh | vung-to-chuc | tac-pham | ky-nang | thuc-hanh | on-tap
+  "tuLuyen": ["Tìm cực trị của y = x^3 - 3x. Đáp số: …"],  // (tuỳ chọn, luyện tập) bài tự luyện + đáp số để đăng ở mô tả video; không đọc
   "beats": [
     {
       "id": "b01",
       "scene": 1,                       // số cảnh; beat liền nhau cùng cảnh thì hình nối liền
       "section": "HIỆN TƯỢNG",         // cấu trúc; chỉ TRONG ĐỀ THI / BẪY THƯỜNG GẶP / GIẢI ĐÁP hiện trên video
       "keyword": "Nhưng TẠI SAO?",      // câu chốt trên hình nếu cần, được dùng $...$; để "" khi hình và lời đã đủ ý
+      "tieuDe": "Điều kiện đủ",         // (tuỳ chọn, bài giảng) tên đề mục trên thẻ mở phần; chỉ beat đầu của phần cần
       "visual": "cảnh, bố cục, thành phần lúc beat bắt đầu",
       "lineGap": 0.7,                   // (tuỳ chọn) nghỉ giữa các dòng (≤ 0,8 s), chỉ cho chuỗi "vì sao"
       "lines": [
@@ -106,7 +110,8 @@ Khi vào mỗi chặng (`tram`), khi dừng ở một cổng duyệt, và khi l�
           "nhipTho": "4/3",               // (tuỳ chọn) dòng đọc thơ: đọc theo nhịp, dấu câu trong speak chỉ ở chỗ ngắt nhịp (không theo bản in)
           "speak": "lời đọc, không ký hiệu; '...' trước chỗ cần nhấn",
           "caption": "(tuỳ chọn) phụ đề khi speak có phiên âm ký hiệu",
-          "pauseAfter": 1.5             // (tuỳ chọn) nghỉ sau câu hỏi đoán, câu trích, hoặc khoảng nhìn hiếm khi hình còn chạy sau lúc lời dứt (≤ 1 s); ≤ 2 s
+          "pauseAfter": 1.5,            // (tuỳ chọn) nghỉ sau câu hỏi đoán, câu trích, hoặc khoảng nhìn hiếm khi hình còn chạy sau lúc lời dứt (≤ 1 s); ≤ 2 s
+          "tuLam": 10                   // (tuỳ chọn, beat TỰ LÀM / KIỂM TRA NHANH) giây đếm ngược cho học sinh tự làm, 5–15; thay cho pauseAfter
         }
       ]
     }
@@ -132,7 +137,7 @@ Khi vào mỗi chặng (`tram`), khi dừng ở một cổng duyệt, và khi l�
   Xem cả thư mục các video trước; thứ cần lại lần hai thì chuyển vào `src/components/`, không chép.
   Ưu tiên dùng lại, chỉ tạo mới khi thật cần.
 - Đồ thị vẽ bằng SVG, toạ độ → pixel qua một hàm scale chung, không hardcode pixel.
-- Một ví dụ xuyên suốt cả video (video bài học: hook mở–kết xuyên suốt, quy tắc nhiều trường hợp dùng nhiều ví dụ của thẻ); khái niệm mới → hình mới; ít chữ trên hình; mỗi dòng tối đa một thay đổi trên hình và số đổi thì hình đổi theo (chi tiết: skill `viet-kich-ban` yêu cầu 3, 6, 7, 9, 10; skill `dung-video` quy tắc 6, 8–10).
+- Video hiện tượng: một ví dụ xuyên suốt cả video. Video bài giảng: mỗi mục kiến thức một ví dụ neo, đề mục đánh số tự hiện từ `section`/`tieuDe`, lời giải và khung phương pháp là chữ tài liệu (`dung-video` › Dựng video bài giảng); khái niệm mới → hình mới; ít chữ trên hình; mỗi dòng tối đa một thay đổi trên hình và số đổi thì hình đổi theo (chi tiết: skill `viet-kich-ban` yêu cầu 3, 6, 7, 9, 10; skill `dung-video` quy tắc 6, 8–10).
 - Không nhảy bước: ký hiệu/khái niệm nào cũng được giải thích riêng (nghĩa + chỗ trên hình) trước khi đem ghép; không dùng phép biến hình lạ mắt để chuyển cảnh.
 - Mọi animation dựa trên `useCurrentFrame()` + `interpolate`/`spring`. Không dùng CSS transition hay `setTimeout`.
 - Không sửa file trong `public/audio/` bằng tay — tạo lại theo skill `tao-audio`.

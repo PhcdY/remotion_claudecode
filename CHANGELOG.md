@@ -10,6 +10,10 @@ Mỗi bản phát hành có một mục, bản mới nhất ở trên cùng. Ng�
 
 ## Chưa phát hành
 
+### Chung (mọi môn)
+**Có gì mới**
+- (Thử nghiệm) Video bài học thành bài giảng đầy đủ theo trình tự một tiết học: một bài chia thành video bài giảng (khởi động, hình thành kiến thức, minh hoạ, kiểm tra nhanh, tổng kết) và video luyện tập (từng dạng: nhận dạng, phương pháp, ví dụ mẫu, tự làm thử có đếm ngược). Video có đề mục đánh số như tài liệu.
+
 ## Bản 6 — 2026-11-29
 
 Giọng đọc có chỗ thở, không còn vội; Codex làm theo cách mở, cách kết bạn yêu cầu; thơ, văn, danh ngôn được đọc đúng từng chữ và thơ đọc đúng nhịp.

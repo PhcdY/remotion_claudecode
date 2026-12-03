@@ -1,14 +1,14 @@
 ---
 name: viet-kich-ban
-description: Viết kịch bản video giải thích bản chất (Toán, Lý, Hóa, Sinh, Sử, Địa… — B1 của pipeline) thành src/videos/<slug>/script.json. Dùng khi người dùng đưa một chủ đề + ý bản chất muốn nói và cần kịch bản video, hoặc gõ $viet-kich-ban.
+description: Viết kịch bản video bài giảng (một bài SGK thành chuỗi video bài giảng + luyện tập theo trình tự một tiết học) hoặc video hiện tượng (Toán, Lý, Hóa, Sinh, Sử, Địa, Văn, Anh… — B1 của pipeline) thành src/videos/<slug>/script.json. Dùng khi người dùng đưa một bài hoặc chủ đề và cần kịch bản video, hoặc gõ $viet-kich-ban.
 ---
 
-# B1 — Viết kịch bản video giải thích bản chất
+# B1 — Viết kịch bản video bài giảng
 
 Pipeline: **B1 kịch bản (skill này)** → B2 audio (`tao-audio`) → B3 dựng Remotion (`dung-video`).
 Output duy nhất: `src/videos/<slug>/script.json`. Không tạo audio, không viết code Remotion.
 
-**Mục tiêu duy nhất là trải nghiệm người xem**: xem một lần là hiểu, không lạc, thấy hay. Mọi luật dưới đây phục vụ điều đó; luật nào làm video sượng hơn trong một trường hợp cụ thể thì báo người dùng thay vì cố theo.
+**Mục tiêu duy nhất là trải nghiệm người xem**: học xong một bài như học một tiết với giáo viên giỏi, hiểu, không lạc, và làm được bài. Video bài học theo **Khung bài giảng** (mục dưới); video hiện tượng theo **Khung nội dung**. Mọi luật dưới đây phục vụ điều đó; luật nào làm video sượng hơn trong một trường hợp cụ thể thì báo người dùng thay vì cố theo.
 
 **Gói môn**: đọc `.agents/mon/<mon>.md` (Toán: `toan.md`) trước khi làm — phạm vi kiến thức, mẫu dựng khái niệm, đơn vị, cách đọc ký hiệu của môn đó. Chưa có gói → tạo từ `.agents/mon/_mau.md` cùng người dùng.
 Lý do và lời góp ý gốc của từng luật: `.agents/lessons.md`.
@@ -17,7 +17,7 @@ Lý do và lời góp ý gốc của từng luật: `.agents/lessons.md`.
 
 **Ba tầng luật** (chung cho `viet-kich-ban`, `dung-video` và mọi gói môn):
 - **Tầng 1 — sáu phép thử dưới đây**: kết quả người xem phải đạt. CỨNG: trượt là lỗi. Không gói môn, không ngoại lệ nào tắt được.
-- **Tầng 2 — mặc định**: mọi luật khác trong skill (≤ 3 cảnh, hook ≤ 20 s, độ dài 2:30–4:00 / bài học 2:30–6:00, một ví dụ xuyên suốt, "Khung nội dung"…). Đây là *cách thường đạt* phép thử. Gói môn chỉ thay được khi ghi trong mục **"Thay luật chung"** của gói (ngưỡng số thì thêm ở `.agents/mon/<mon>.json › thayLuat`). Gói nói khác luật chung mà không có trong mục đó → làm theo luật chung, ghi vào "Chỗ còn nghi ngờ".
+- **Tầng 2 — mặc định**: mọi luật khác trong skill (≤ 3 cảnh, hook ≤ 20 s, độ dài 2:30–4:00 / bài giảng 4:00–6:30 mỗi video, khung bài giảng, một ví dụ xuyên suốt, "Khung nội dung"…). Đây là *cách thường đạt* phép thử. Gói môn chỉ thay được khi ghi trong mục **"Thay luật chung"** của gói (ngưỡng số thì thêm ở `.agents/mon/<mon>.json › thayLuat`). Gói nói khác luật chung mà không có trong mục đó → làm theo luật chung, ghi vào "Chỗ còn nghi ngờ".
 - **Tầng 3 — gợi ý** (thực đơn hình, mẫu câu, component): dùng, hoặc tự đề xuất cách khác ở điểm duyệt.
 - **Thứ tự khi xung đột**: tầng 1 > **ý người dùng cho video này** (`yeuCau`, mục Đầu vào) > gói môn > luật chung. Người dùng nói rõ muốn mở, kết, sắp xếp thế nào (mở bằng định nghĩa, không cần câu hỏi, không cần giải đáp…) thì đó là khung của video này, không phải ngoại lệ phải xin. Ngày 28/11/2026 người dùng góp ý: agent vẫn mở bằng câu hỏi theo khung chung (hoặc theo mục mở đầu cũ của gói môn) dù họ đã nói cách khác.
 
@@ -26,7 +26,7 @@ Lý do và lời góp ý gốc của từng luật: `.agents/lessons.md`.
 | **P0** | **Đúng và đủ nội dung đã duyệt**: không sai kiến thức; không tự thu hẹp hay mở rộng | Prompt "phản ứng oxi hoá – khử" → video "Đồng từ đâu ra?", thiếu quy tắc số oxi hoá (Hóa 11/11). Hook dân số làm lẫn đạo hàm với đạo hàm bậc hai (Toán 22/10) | *Bảng nội dung* (Bước 1) được duyệt: mọi mục của thẻ bài học có beat, mục bỏ là do người dùng chọn | `check_script` (thẻ bài học), checklist Nội dung |
 | **P1** | **Không nhảy bước — thấy trước, gọi tên sau**: ký hiệu, thuật ngữ, công thức mới chỉ xuất hiện khi trên hình đã có thứ nó gọi tên và người xem đã thấy thứ đó hoạt động; phép ghép chỉ sau khi từng thành phần đã có nghĩa. Phép thử: chỉ vào từng ký hiệu trong công thức — người xem đã thấy cái này trên hình chưa? | Chỉ đoạn $f(x)-f(x_0)$ khi chưa hiểu $f(x_0)$ (Toán 20/10). Phương trình hiện khi chưa thấy hạt nào đổi (Hóa). Luật cũ "công thức chỉ ở ~20% cuối" ép cắt phần công thức của video bài học (Hóa, Lý) | Kéo lò xo, thấy lực gấp đôi thì dãn gấp đôi → rồi viết $F = k\Delta l$, $F$ gắn cạnh mũi tên lực, $\Delta l$ cạnh đoạn dãn. Cát tuyến quay dần → rồi mới gọi "tiếp tuyến". Công thức hiện ở đầu, giữa hay cuối video đều được — thứ tự tính **cho từng khái niệm**. Công thức bài trước và thứ ghi trong tiêu đề được hiện ngay | Bước 3 "theo dõi người xem", `hoc-sinh-ao` |
 | **P2** | **Lúc nào cũng biết mình đang xem gì**, và nó liên quan gì tới tiêu đề/câu hỏi | 15 s đầu là hai cốc nước không tên, chưa thấy bảng tuần hoàn (Hóa 11/11). Đổi Bolt → $s=t^2$, người xem tưởng vẫn là Bolt (Toán 20/10) | Thứ trong tiêu đề hiện trên sân khấu lớn ở dòng đầu; vật thật có tên trên vật; câu đầu beat nói hình mới là gì. Cố ý giấu tên để hỏi vẫn đạt, nếu lời đọc đang hỏi đúng điều đó | checklist có frame |
-| **P3** | **Tắt tiếng vẫn hiểu — nhờ HÌNH, không nhờ chữ**: xem stills không tiếng **và che hết chữ** (`text`, `keyword`), vẫn nói lại được cái gì giống, khác, đổi, mới mà lời đọc khẳng định. Ghi lời đọc lên màn hình **không** làm đạt P3 | Li và Na vẽ y hệt trong khi lời nói "Na mạnh hơn" (Hóa). 70 s chỉ hai quả cầu, khái niệm sau chỉ thêm chữ (Hóa). Bảng nhảy số mà vạch đứng yên (Toán 20/10). Video Văn toàn thẻ chữ (10/11) | Giống ở đâu → hình giống đúng ở đó; khác ở đâu → nhìn thấy khác ở đó. **Khái niệm mới → hình mới**: một thay đổi nhìn thấy được của riêng nó (vật, bộ phận, lớp mới trên cùng sân khấu), không chỉ thêm dòng chữ. Số đổi → hình đổi. Chữ chỉ để gọi tên thứ hình đã cho thấy (quy tắc `text`), không thay hình | mục "CẦN SOÁT HÌNH" của `check_script`, stills không tiếng đã che chữ |
+| **P3** | **Tắt tiếng vẫn hiểu — nhờ HÌNH, không nhờ chữ**: xem stills không tiếng **và che hết chữ** (`text`, `keyword`), vẫn nói lại được cái gì giống, khác, đổi, mới mà lời đọc khẳng định. Ghi lời đọc lên màn hình **không** làm đạt P3 | Li và Na vẽ y hệt trong khi lời nói "Na mạnh hơn" (Hóa). 70 s chỉ hai quả cầu, khái niệm sau chỉ thêm chữ (Hóa). Bảng nhảy số mà vạch đứng yên (Toán 20/10). Video Văn toàn thẻ chữ (10/11) | Giống ở đâu → hình giống đúng ở đó; khác ở đâu → nhìn thấy khác ở đó. **Khái niệm mới → hình mới**: một thay đổi nhìn thấy được của riêng nó (vật, bộ phận, lớp mới trên cùng sân khấu), không chỉ thêm dòng chữ. Số đổi → hình đổi. Chữ chỉ để gọi tên thứ hình đã cho thấy (quy tắc `text`), không thay hình. **Video bài giảng**: phần KIẾN THỨC, MINH HOẠ, THỰC TẾ giữ nguyên phép thử này; ở VÍ DỤ MẪU, TỰ LÀM, KIỂM TRA NHANH, TỔNG KẾT, chữ tài liệu (lời giải, khung phương pháp, sơ đồ) là nội dung, nên P3 ở đó là: tắt tiếng vẫn chép lại được lời giải, và thấy mỗi bước lấy dữ kiện từ chỗ nào trên đề hoặc hình (chỗ đó sáng lên) | mục "CẦN SOÁT HÌNH" của `check_script`, stills không tiếng đã che chữ |
 | **P4** | **Một khái niệm một tên** trong cả video (một danh pháp, một cách gọi, một ký hiệu cho một đại lượng) | Vừa "nhóm 1–18" vừa "IA…VIIIA"; lúc "sodium" lúc "natri" (Hóa 11/11) | Theo bảng thuật ngữ chốt của gói môn | `check_script` (đọc `.agents/mon/<mon>.json`) |
 | **P5** | **Chữ đọc được**: không tràn, không đè, đủ cỡ, công thức hiện đúng | Chữ "Na" to hơn ô bảng tuần hoàn (Hóa). "$ o$" thay cho mũi tên (Sử 08/11). "Thăng L…" bị cắt ở mép (Sử) | Ở B1: `text` ngắn, gắn vào vật. Ở B3: component tính cỡ chữ theo hộp, `MathText` | `check_script` (B1), `check-layout` (B3) |
 
@@ -56,8 +56,8 @@ P5 text dài > 35 ký tự: …
 ## Bối cảnh
 
 - Người xem: học sinh THPT ôn **THPTQG, TSA, HSA** (và các kỳ ĐGNL tương tự). Video đăng trên web 9Study.
-- Mục tiêu: hiểu **vì sao**, để làm được cả bài lạ.
-- Video ngang 16:9, **2:30 – 4:00**; video bài học **2:30 – 6:00** (mục Độ dài). Nội dung đứng trước thời lượng: bước khó cần thêm thời gian thì thêm; vẫn không đủ thì **cắt ý phụ**, không nói nhanh hơn.
+- Mục tiêu: học đủ một bài như một tiết học, hiểu **vì sao**, và **làm được** các dạng bài của bài đó (video bài học); hiểu một hiện tượng (video hiện tượng).
+- Video ngang 16:9. Video bài học là chuỗi video **4:00 – 6:30** mỗi video (Khung bài giảng); video hiện tượng **2:30 – 4:00** (mục Độ dài). Nội dung đứng trước thời lượng: bước khó cần thêm thời gian thì thêm; vẫn không đủ thì **cắt ý phụ**, không nói nhanh hơn.
 - **Không nhảy bước — điều kiện tiên quyết.** Mỗi bước chỉ dựa trên thứ người xem *đã* hiểu. Ký hiệu, hình, khái niệm nào cũng được giải thích riêng và có thời gian nhìn trước khi đem ghép.
 - **"Dễ theo" chưa phải "hiểu".** Video giảng trơn tru làm người xem *tưởng* đã hiểu (nghiên cứu của Derek Muller, Veritasium). Vì vậy video cần chỗ để người xem tự nghĩ (câu hỏi đoán) và chỗ chạm vào cách hiểu sai — xem "Phần nên có".
 
@@ -66,7 +66,7 @@ P5 text dài > 35 ký tự: …
 Người dùng đưa: **chủ đề** + **ý bản chất muốn nói** (+ kỳ thi, độ dài, ghi chú nếu có).
 - **Đọc ý người dùng trước mọi khung** (28/11/2026). Gạch ra mọi điều prompt nói về *cách làm* video: mở bằng gì, kết thế nào, thứ tự phần, dùng ví dụ nào, độ dài, điều không muốn. Chép nguyên văn vào `"yeuCau"` của `script.json` (một chuỗi; nhiều ý nối bằng " · "). Những gì `yeuCau` nói là khung của video này. Khung nội dung, Bước 0 và mục mở đầu của gói môn chỉ dùng cho phần người dùng không nói tới. Prompt không nói gì về cách làm → bỏ trống `yeuCau`, dùng khung mặc định. Khi có `yeuCau`, `check_script` in nó lên đầu và chỉ in các cảnh báo về khung mặc định (beat đầu, `GIẢI ĐÁP`, câu khép) để tham khảo, không tính là cảnh báo.
 - **Xác định loại video** (`"loai"` trong `script.json`; không chắc → hỏi, ghi `trang-thai.json` `"dangCho": "loai-video"` — AGENTS.md › Trạng thái):
-  - **Video bài học** (`"bai-hoc"`): prompt nêu tên một bài/chủ đề SGK ("phản ứng oxi hoá – khử", "tính đơn điệu"). Nội dung = **thẻ bài học** của bài đó (mục "Thẻ bài học" dưới đây). Tiêu đề **chứa** tên bài; hook ≤ 20 s chỉ là cửa vào, không thay chủ đề.
+  - **Video bài học** (`"bai-hoc"`): prompt nêu tên một bài/chủ đề SGK ("phản ứng oxi hoá – khử", "tính đơn điệu"). Nội dung = **thẻ bài học** của bài đó (mục "Thẻ bài học" dưới đây), làm thành **chuỗi bài giảng** theo mục "Khung bài giảng": chọn `"phan"` (`bai-giang` / `luyen-tap` / `tron-bai`) và `"kieuBai"` ở Bảng nội dung. Prompt nói "luyện tập", "các dạng bài", "phần 2" của một bài → `luyen-tap`. Không nói → làm `bai-giang` trước, Bảng nội dung trình cả chuỗi. Tiêu đề **chứa** tên bài (video luyện tập: "<tên bài> — Luyện tập").
   - **Video hiện tượng** (`"hien-tuong"`): prompt nêu một câu hỏi/hiện tượng cụ thể ("vì sao đinh đổi màu?"). Nội dung = phần kiến thức đủ để trả lời câu đó. Vẫn trình Bảng nội dung.
 - Thiếu ý bản chất → đề xuất 2–3 góc bản chất, hỏi chọn.
 - Ý bản chất sai/thiếu chính xác → nói rõ chỗ sai, đề xuất phát biểu đúng trước khi làm tiếp.
@@ -77,7 +77,7 @@ Người dùng đưa: **chủ đề** + **ý bản chất muốn nói** (+ kỳ 
 ### Thẻ bài học — "bài này phải có gì" (video bài học)
 
 - Vị trí: `references/<môn>/lop-<lớp>/bai-<NN>-<ten>.md` (được nằm trong `tap-1/`, `tap-2/`; `NN` hai chữ số, khớp `"bai": "Bài 13. …"`). File được tính là thẻ khi có mục `## Từ khóa kiểm tra`; file tóm tắt SGK chưa có mục đó thì *chưa có thẻ*.
-- Mẫu: `references/_mau-the-bai-hoc.md` — kiến thức lõi K1…, bẫy thi T1…, ví dụ đã kiểm số, hiện tượng gợi ý, gợi ý chia video, Từ khóa kiểm tra.
+- Mẫu: `references/_mau-the-bai-hoc.md` — kiểu bài, kiến thức lõi K1…, bẫy thi T1…, ví dụ đã kiểm số, hiện tượng/thực tế gợi ý, gợi ý chia chuỗi video, dạng bài D1… (nhận dạng, phương pháp, ví dụ mẫu, bài tự làm, đáp số), Từ khóa kiểm tra. `check_script` soát mục K ở video bài giảng, mục D ở video luyện tập, cả hai ở video trọn bài.
 - **Chưa có thẻ** → soạn thẻ theo mẫu, dựa trên SGK (`references/<môn>/…`), ghi "Trạng thái: chờ duyệt". Được trình thẻ cùng lúc với Bảng nội dung, nhưng nói rõ "thẻ chờ duyệt" — người dùng duyệt thẻ (phạm vi kiến thức) trước, rồi mới chốt Bảng nội dung. Số liệu trong ví dụ tự kiểm và ghi phép kiểm. Chờ duyệt thẻ → `trang-thai.json` `"dangCho": "the-bai-hoc"`.
 - **Từ khóa kiểm tra** của thẻ là **cụm lời thường** sẽ có trong lời đọc hoặc chữ trên hình ("tổng số oxi hoá", "hợp lực"), không LaTeX, không ký hiệu (`\vec F`, `$...$` không bao giờ khớp — `check_script` báo lỗi thẻ). Ghi vài cách nói (`cụm1 | cụm2`).
 - Thẻ là chuẩn chung của dự án: đang làm một video thì không sửa thẻ; thấy thẻ sai → báo người dùng.
@@ -95,9 +95,10 @@ Phần lớn lỗi người dùng bắt được là lỗi dàn ý; viết xong 
 **Mở đầu dàn ý bằng *Bảng nội dung*** (phép thử P0). Agent **không tự quyết** video nói gì, bỏ gì; agent **nêu rõ** để người dùng duyệt. Bảng viết **cho người dùng đọc**, bằng lời thường — không cần hiện mã thẻ, số beat, số giây từng phần. Cần có:
 - **theo yêu cầu của bạn** (khi có `yeuCau`): nhắc lại từng ý người dùng đã nói về cách làm, và phần nào của video làm ý đó;
 - loại video (bài học theo bài nào / hiện tượng) và **ý xuyên suốt** (một câu);
+- video bài học: **chuỗi video của bài** (bài giảng / luyện tập / trọn bài: video nào có mục nào, dạng nào), video đang làm là video nào, và kiểu bài;
 - các phần của video: *sẽ giải thích gì* · *người xem sẽ thấy gì*;
 - hook (hiện tượng / câu đề thi / cách hiểu sai) và nguồn kiểm chứng;
-- **cái gì không có trong video và vì sao** (bỏ trống nếu đủ); ước tính tổng thời lượng; đề xuất tách nếu vượt trần (hiện tượng 4:00, bài học 6:00);
+- **cái gì không có trong video và vì sao** (bỏ trống nếu đủ); ước tính tổng thời lượng; đề xuất tách nếu vượt trần (hiện tượng 4:00, bài giảng 6:30, trọn bài 8:00);
 - đề xuất ngoại lệ (mục 0 › Lối thoát) và chỗ còn nghi ngờ, nếu có.
 
 Ví dụ đã được người dùng khen (Hóa 10, Bài 13):
@@ -110,7 +111,7 @@ Video "Phản ứng oxi hoá – khử — Hóa 10" đi theo mạch: hiểu số
 Ước tính 6–7 phút → đề xuất chia hai video: (1) Số oxi hoá; (2) Phản ứng oxi hoá – khử. Chưa chốt thay cho bạn.
 ```
 **Agent tự soát trước khi trình** (không cần hiện ra): mọi mục K… và T… của thẻ đều nằm trong một phần của bảng, hoặc ở "không có trong video" kèm lý do — không âm thầm bỏ. `check_script` còn chặn lại ở bước kịch bản. Video hiện tượng không có thẻ: các phần chính là các ý kiến thức sẽ dạy.
-- Ước tính vượt trần (hiện tượng 4:00, bài học 6:00) → **không tự cắt**; đề xuất cách tách (thẻ mục "Gợi ý chia video", chưa có thì tự đề xuất), người dùng chọn.
+- Ước tính vượt trần (hiện tượng 4:00, bài giảng 6:30, trọn bài 8:00) → **không tự cắt**; đề xuất cách tách (thẻ mục "Gợi ý chia video", chưa có thì tự đề xuất), người dùng chọn.
 
 Sau Bảng nội dung, dàn ý bày đủ:
 
@@ -134,7 +135,7 @@ Sau Bảng nội dung, dàn ý bày đủ:
 
 Theo schema và quy tắc bên dưới. File đã tồn tại → hỏi trước khi ghi đè.
 - **Sửa một phần kịch bản** → beat giữ nguyên cũng rà lại theo quy tắc hiện tại và theo những gì beat mới đã (hoặc chưa) dạy.
-- **Rút thời lượng** → cắt ý phụ; không cắt bước giải thích của ý chính, không cắt hình so sánh. Mục của thẻ bài học và bẫy thi **không phải ý phụ** (P0): vượt 6:00 thì đề xuất tách video, không tự cắt.
+- **Rút thời lượng** → cắt ý phụ; không cắt bước giải thích của ý chính, không cắt hình so sánh. Mục của thẻ bài học và bẫy thi **không phải ý phụ** (P0): vượt trần thì đề xuất tách video, không tự cắt.
 
 ### Bước 3 — Gọt, kiểm, báo cáo
 
@@ -194,7 +195,96 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
 
 `speed` (tốc độ đọc riêng của beat) **không dùng**: làm chậm bằng cách chia nhỏ dòng, không bằng đọc rề rà.
 
-## Khung nội dung — mặc định (tầng 2)
+## Khung bài giảng — video bài học (tầng 2)
+
+Video bài học (`"loai": "bai-hoc"`) là **bài giảng đầy đủ một bài SGK**, đi theo trình tự một tiết học trên lớp: **khởi động → hình thành kiến thức → luyện tập → tổng kết**. Xem xong, người xem phải **làm được** các dạng bài của bài đó, không chỉ hiểu lý thuyết. Video cần cho cảm giác chính thống và có đề mục như tài liệu, như tiết học của một giáo viên giỏi. Phần kiến thức vẫn dựng bằng hình động (thế mạnh của Remotion), không thành slide chữ đọc to.
+
+**Căn cứ của khung** (đổi khung thì đổi kèm căn cứ):
+- **Chia thành video ngắn**: người xem video học tập dừng xem ở khoảng 6 phút, dù video dài bao nhiêu (Guo, Kim, Rubin 2014, 6,9 triệu lượt xem edX). Vì vậy một bài là **chuỗi 2 video**, mỗi video 4:00–6:30, thay cho một video 10 phút. Mỗi video cũng vừa một lượt làm việc của AI và một lần duyệt của người làm video.
+- **Đề mục rõ, chia đoạn** (Mayer: signaling, segmenting; Brame 2016, *CBE—Life Sciences Education*): có thẻ đề mục đánh số, mục lục ở đầu và sơ đồ tổng kết ở cuối.
+- **Ví dụ mẫu rồi tự làm bài tương tự**: học theo cặp ví dụ – bài tập tốt hơn chỉ xem ví dụ hay chỉ làm bài (van Gog, Kester, Paas 2011; hiệu ứng ví dụ mẫu của Sweller). Mỗi dạng có ví dụ mẫu giải đủ, rồi một bài tự làm có đếm ngược, rồi đáp án.
+- **Câu hỏi xen giữa bài giảng** làm người xem bớt lơ đãng và nhớ tốt hơn (Szpunar, Khan, Schacter 2013, *PNAS*). Video bài giảng có "Kiểm tra nhanh", video luyện tập có "Tự làm thử".
+- **Hình và lời đi cùng nhau, không đọc lại chữ trên màn hình** (Mayer: temporal contiguity, redundancy). Vì vậy giữ phép thử P3 cho phần kiến thức.
+
+### Chuỗi video của một bài (`"phan"`)
+
+| `phan` | Các phần (đề mục) | Độ dài | Khi nào |
+|---|---|---|---|
+| `bai-giang` | KHỞI ĐỘNG → KIẾN THỨC (mỗi mục một phần) → MINH HOẠ (+ THỰC TẾ) → KIỂM TRA NHANH → TỔNG KẾT | 4:00–6:30 | video đầu của bài |
+| `luyen-tap` | NHẮC LẠI → DẠNG BÀI × 2–3 (nhận dạng, phương pháp, VÍ DỤ MẪU, TỰ LÀM, LƯU Ý) → TỔNG KẾT | 4:00–6:30 | video sau, khi video bài giảng đã chốt |
+| `tron-bai` | cả hai, gọn lại: kiến thức ≤ ~3 phút, 1–2 dạng | 5:00–8:00 | bài nhỏ: ít mục kiến thức, ≤ 2 dạng |
+
+- **Bảng nội dung trình cả chuỗi** (video nào có mục nào, dạng nào), người dùng chọn cách chia. Mỗi lần làm **một** video, tức một slug. Video luyện tập dùng slug của bài giảng thêm `-luyen-tap`. Nó đọc `script.json` của video bài giảng để nhắc đúng thứ đã dạy và dùng lại hình, ký hiệu, tên gọi (P4).
+- **Bài to** (video bài giảng ước tính > 6:30): tách kiến thức thành hai video bài giảng, tiêu đề ghi "(phần 1)", "(phần 2)", mỗi video vẫn đủ khung. Hoặc chuyển phần áp dụng sang video luyện tập. Không nói nhanh hơn, không cắt mục của thẻ.
+- Người dùng muốn gộp thành một video dài → làm theo `yeuCau` (`tron-bai`, trần do người dùng đặt), nêu một dòng rủi ro ở "Chỗ còn nghi ngờ".
+- Thẻ bài học chưa có mục "6. Dạng bài" → soạn bổ sung (ghi chờ duyệt) trước khi làm video luyện tập.
+
+### Video bài giảng (`bai-giang`)
+
+1. **KHỞI ĐỘNG (≤ 45 s)** gồm ba việc, theo thứ tự hợp với bài:
+   - **câu hỏi gợi mở hoặc tình huống**: một hình cụ thể đặt ra điều bài này trả lời (hiện tượng thật, đồ thị, câu đề thi, đoạn ngữ liệu). Nó phải đúng thật, có nguồn (yêu cầu 1 của Khung nội dung). Câu trả lời đến ở cuối phần kiến thức hoặc phần minh hoạ, không để tới hết video;
+   - **nhắc kiến thức cũ cần dùng**: một dòng, công thức hoặc hình cũ hiện làm mốc (yêu cầu 5);
+   - **mục lục**: tên bài và 2–4 mục sẽ học, hiện thành danh sách đánh số trên hình. Không nói "Hôm nay chúng ta học…", mà nói thẳng: "Bài này gồm ba phần." hoặc "Để trả lời, cần biết ba điều."
+2. **KIẾN THỨC: mỗi mục kiến thức một phần**, `tieuDe` là tên mục như trong SGK ("Khái niệm cực trị", "Điều kiện đủ"). Trong mỗi mục:
+   - đi từ trực giác hoặc hình, rồi tới định nghĩa, định lí đúng lời SGK trong **khung chuẩn** (hộp viền màu nhấn, ký hiệu SGK, ở yên trên màn hình khi giải phẫu);
+   - giải phẫu định nghĩa trên hình;
+   - thêm **LƯU Ý** (lỗi dễ nhầm, điều kiện kèm theo) nếu có.
+
+   Mọi yêu cầu ở mục "Khung nội dung" (2, 4–10) áp nguyên ở đây. Chứng minh chỉ giữ khi SGK yêu cầu, hoặc khi chính nó là cách hiểu (một mắt xích "vì sao" bằng hình). Chứng minh dài thì bỏ và ghi ở Bảng nội dung.
+3. **MINH HOẠ (60–120 s)**: một hình chạy từng bước cho thấy kiến thức hoạt động trên một trường hợp cụ thể (đồ thị, thí nghiệm, mô phỏng, lược đồ, ngữ liệu, bản đồ). Kèm một **trường hợp đối chiếu**: trường hợp trông giống nhưng không thoả ($y' = 0$ mà không phải cực trị; thuỷ phân ester trong acid và trong kiềm).
+   - **THỰC TẾ (20–30 s, tuỳ bài)**: một ứng dụng hoặc tình huống đời thực dùng đúng kiến thức vừa học, đúng thật, có nguồn. Phần này chỉ có ở video bài giảng. Không tìm được ứng dụng thật ở mức THPT thì bỏ, ghi lý do ở Bảng nội dung. Không bịa, không gượng.
+4. **KIỂM TRA NHANH (30–60 s)**: 1–2 câu ngắn theo hình thức đề thi (trắc nghiệm 4 lựa chọn hoặc đúng/sai), trả lời được bằng kiến thức vừa học, nhắm vào lỗi dễ nhầm nhất. Đề hiện, rồi `tuLam` 5–8 s, rồi đáp án hiện trên hình kèm một dòng giải thích vì sao.
+5. **TỔNG KẾT (30–45 s)**: **một sơ đồ tổng kết** đứng yên đủ lâu để chụp màn hình (định nghĩa, công thức, điều kiện, lỗi hay gặp). Dựng sơ đồ từ hình đã có (thu nhỏ hình của từng mục vào sơ đồ), không lập bảng chữ mới. Dòng cuối khép bài, được nhắc video luyện tập ("Phần luyện tập đi qua ba dạng bài của bài này.").
+
+### Video luyện tập (`luyen-tap`)
+
+1. **NHẮC LẠI (≤ 30 s)**: dùng lại sơ đồ tổng kết của video bài giảng (đúng hình đó), sáng những ý các dạng sắp dùng.
+2. **DẠNG BÀI: 2–3 dạng** theo thẻ bài học › mục 6, xếp từ cơ bản → vận dụng → nâng cao. Mỗi dạng một phần, `tieuDe` là tên dạng ("Đọc cực trị từ bảng biến thiên"):
+   - **Nhận dạng (~10 s)**: dấu hiệu nhận ra dạng này trong đề (đề cho gì, hỏi gì), tô màu trên một đề mẫu.
+   - **Phương pháp (~20 s)**: các bước giải đánh số, hiện thành **khung phương pháp** (≤ 4 bước, mỗi bước ≤ ~8 từ). Khung ở lại cạnh lời giải suốt phần ví dụ.
+   - **VÍ DỤ MẪU (45–75 s)**: giải đủ một bài, **mỗi bước khớp một bước của khung phương pháp**, bước đang làm sáng lên trong khung. Lời giải viết như học sinh phải viết vào bài: đây là chỗ chữ là nội dung (P3 › video bài giảng). Bước nào lấy dữ kiện từ hình (đọc bảng biến thiên, chỉ trên đồ thị, lược đồ, ngữ liệu) thì chỗ dữ kiện trên hình sáng cùng lúc. Kết thúc bằng đáp số khoanh lại.
+   - **TỰ LÀM (20–40 s)**: một bài **cùng dạng, khác số hoặc khác dữ kiện**. Đề hiện đủ, rồi một dòng ngắn ("Thử tự làm trước khi xem đáp án.") có `tuLam` 8–15 s (đếm ngược trên hình), rồi đáp án: kết quả từng bước của khung phương pháp để học sinh đối chiếu, không giảng lại.
+   - Dạng nâng cao được **mờ dần lời giải**: ví dụ mẫu giải đủ, bài tự làm chỉ gợi ý bước đầu.
+   - **LƯU Ý**: mỗi bẫy thi T… của thẻ đặt trong dạng bài nó hay xuất hiện, có hình riêng cho cách sai và cách đúng (P3).
+3. **Hình thức đề thi hiện hành**: tốt nghiệp THPT từ 2025 có trắc nghiệm nhiều lựa chọn, đúng/sai, trả lời ngắn (Văn: tự luận). TSA/HSA theo `exams`. Tra `references/<môn>/de-thi-*.md` khi có; ghi hình thức lên đề ("Trả lời ngắn"). Số liệu tự kiểm bằng Python/sympy. Không bịa đề thật, không ghi năm hay mã đề.
+4. **TỔNG KẾT (30–45 s)**: bảng mỗi dạng một hàng (dạng → dấu hiệu → phương pháp) và một lỗi hay gặp. Bài tự luyện thêm kèm đáp số ghi vào `"tuLuyen"` để đăng ở phần mô tả video; không đọc lên.
+
+### Kiểu bài: chọn cách đi của phần kiến thức (`"kieuBai"`)
+
+Ghi kiểu bài ở Bảng nội dung và `script.json`. Bài lai thì chọn kiểu chính cho phần kiến thức, mượn dạng bài của kiểu kia. Mẫu từng môn (minh hoạ chính, dạng trọng tâm): `bai-giang-theo-mon.md` cạnh skill này.
+
+| `kieuBai` | Ví dụ | Trình tự phần kiến thức | Minh hoạ chính | Dạng bài thường gặp |
+|---|---|---|---|---|
+| `khai-niem` khái niệm, định lí, quy tắc | Cực trị (Toán), Dao động điều hoà (Lý), Câu điều kiện (Anh), Biện pháp tu từ (Văn) | trực giác → định nghĩa → điều kiện, công thức → lưu ý | đồ thị, mô phỏng, ngữ liệu tô màu | nhận biết → tính, áp dụng → tham số, biến đổi |
+| `chat-doi-tuong` một chất, bộ phận, loại đối tượng có tính chất | Ester (Hoá), Tế bào nhân thực (Sinh), Sóng điện từ (Lý) | định nghĩa, cấu tạo → tính chất → điều chế, ứng dụng | mô hình phân tử, thí nghiệm, sơ đồ cấu tạo | gọi tên, viết phương trình → tính theo mol, theo công thức → xác định chất |
+| `qua-trinh` quá trình, cơ chế, diễn biến | Quang hợp, Nguyên phân (Sinh), Chiến dịch Điện Biên Phủ (Sử) | bối cảnh, điều kiện → các giai đoạn trên **một sơ đồ cố định** → kết quả → ý nghĩa | sơ đồ sáng từng bước, lược đồ chuyển động, trục thời gian | sắp xếp trình tự → giải thích nguyên nhân, ý nghĩa → so sánh |
+| `vung-to-chuc` vùng, quốc gia, tổ chức, lĩnh vực | Đồng bằng sông Cửu Long (Địa), ASEAN (Sử), Thị trường (KTPL) | vị trí, đặc điểm → thế mạnh, hạn chế (hai cột) → hướng phát triển | bản đồ, Atlat (ghi trang), biểu đồ số liệu có nguồn | đọc bản đồ, Atlat → biểu đồ → giải thích |
+| `tac-pham` văn bản, tác phẩm | Tây Tiến (Văn) | tác giả, hoàn cảnh → bố cục (sơ đồ) → phân tích đoạn tiêu biểu → giá trị | đoạn trích tô màu từ khoá, ảnh tư liệu | đọc hiểu → nghị luận (dàn ý mẫu thay cho ví dụ mẫu) → liên hệ, so sánh |
+| `ky-nang` kỹ năng làm bài | Nghị luận xã hội, Vẽ biểu đồ, Viết lại câu | yêu cầu → cấu trúc → thao tác | bài, đoạn mẫu tô màu từng phần | mỗi bước của kỹ năng là một dạng |
+| `thuc-hanh` bài thực hành, thí nghiệm | Đo gia tốc rơi tự do (Lý) | mục đích → dụng cụ → các bước tiến hành → xử lí số liệu, sai số | thí nghiệm dựng từng bước, bảng số liệu | đọc số liệu → tính, sai số → câu hỏi thí nghiệm |
+| `on-tap` ôn tập chương | Ôn tập chương | sơ đồ cả chương → liên hệ giữa các bài | sơ đồ mở dần | dạng tổng hợp nhiều bài |
+
+**Trường hợp lệch khung:**
+- **Bài không có bài tập tính toán** (Sóng điện từ, ASEAN): dạng bài là các kiểu câu hỏi đề thi (nhận biết, đúng/sai kèm giải thích, so sánh). Có ít hơn 2 dạng có nghĩa thì làm `tron-bai` với 1 dạng và phần kiểm tra nhanh. Không dựng dạng giả cho đủ số.
+- **Văn, Sử, Địa, KTPL, Anh**: chữ trên hình nhiều hơn ở phần ngữ liệu, dàn ý, lời giải. Như vậy được, vì đó là nội dung. Nhưng phần kiến thức vẫn phải có hình (lược đồ, sơ đồ, ngữ liệu tô màu), không thành slide gạch đầu dòng.
+- **Bài ôn tập, bài thực hành**: theo dòng `on-tap`, `thuc-hanh`; khởi động nhắc chương hoặc mục đích thí nghiệm.
+- **Không có video trước trong chuỗi**: phần nhắc kiến thức cũ ở khởi động dài hơn, tới ~20 s.
+- **Gói môn có "chiến lược mặc định" kiểu video giải thích** (một nút thắt, một hiện tượng): với video bài học, chiến lược đó chỉ dùng để chọn hình trung tâm cho phần MINH HOẠ, không thay khung bài giảng.
+
+### Giọng và chữ của bài giảng
+
+- **Giọng**: giọng giảng của một giáo viên giỏi, rõ, điềm tĩnh, chính xác, có nhấn. Vẫn không xưng "các em", "bạn", "mình". Trong lời giải được dùng "ta" như văn bản toán ("Ta có…", "Xét…"); lời dẫn dắt dùng câu không chủ ngữ.
+- **Đề mục**: `section` của beat quyết định thẻ đề mục đánh số (I, II, III…) hiện ở beat đầu mỗi phần (beat liền nhau cùng `section` là một phần). Tên lấy từ `tieuDe` của beat đầu phần (≤ ~6 từ, theo tên mục SGK hoặc tên dạng); thiếu `tieuDe` thì dùng tên mặc định ("Hình thành kiến thức"). Phần KIẾN THỨC nên có `tieuDe` riêng cho mỗi mục, như mục lục SGK.
+- **Chữ tài liệu**: khung định nghĩa, khung phương pháp, lời giải, sơ đồ tổng kết là nội dung. Được dài hơn nhãn thường: một dòng lời giải ≤ một phương trình hoặc ≤ ~12 từ, `text` ≤ ~80 ký tự. Chữ hiện theo nhịp lời đọc và ở yên đủ lâu để chép. Nhãn gắn vào vật vẫn theo quy tắc `text`.
+- **Lời không đọc lại nguyên văn chữ dài trên hình**: lời giải thích bước làm, hình và chữ cho thấy kết quả. Ngoại lệ: định nghĩa, định lí chuẩn được đọc nguyên văn một lần, vì người xem cần nghe đúng lời SGK.
+
+### `tuLam` — dòng cho học sinh tự làm
+
+`"tuLam": 10` trên một dòng của beat `TỰ LÀM` hoặc `KIỂM TRA NHANH`: sau khi lời dòng đó dứt, video lặng 5–15 s, hình đếm ngược (component `TuLam`). Đề phải hiện đủ trước dòng này và ở yên suốt lúc đếm. Dòng đó ngắn, nói việc cần làm ("Thử tự làm trước khi xem đáp án."). Không dùng `pauseAfter` cùng dòng. Đáp án đến ở dòng sau.
+
+## Khung nội dung — video hiện tượng; nguyên tắc dựng kiến thức cho mọi video (tầng 2)
+
+**Video bài học** theo Khung bài giảng ở trên; trong phần KIẾN THỨC và MINH HOẠ áp các yêu cầu 2, 4–10 dưới đây. Yêu cầu 1 (mở đầu), 3 (một ví dụ xuyên suốt), 11 (đề thi), 12 (giải đáp) dành cho **video hiện tượng**. Bài giảng thay chúng bằng KHỞI ĐỘNG, mỗi mục kiến thức một ví dụ neo (minh hoạ dùng lại ví dụ đó khi được), phần luyện tập và TỔNG KẾT.
 
 Đây là cách thường đạt sáu phép thử ở mục 0. Thứ tự và số phần tuỳ chủ đề; làm khác một yêu cầu dưới đây thì đề xuất theo mục 0 › Lối thoát. Số thứ tự được skill khác dẫn tới, giữ nguyên:
 
@@ -257,10 +347,12 @@ Người dùng chốt kịch bản → sang **B3 bản nháp + storyboard** (ski
 `HIỆN TƯỢNG` · `CÂU HỎI` · `GỐC RỄ` · `TRỰC GIÁC` · `BẢN CHẤT` · `ĐỊNH NGHĨA` · `CÔNG THỨC` · `VÍ DỤ` · `TRONG ĐỀ THI` · `BẪY THƯỜNG GẶP` · `GIẢI ĐÁP` · `TỔNG KẾT`
 Chỉ `TRONG ĐỀ THI`, `BẪY THƯỜNG GẶP`, `GIẢI ĐÁP` hiện cho người xem (thẻ mở beat ~1 s); còn lại dùng nội bộ.
 
+**Video bài giảng** (có `"phan"`) dùng các đề mục: `KHỞI ĐỘNG` · `KIẾN THỨC` · `MINH HOẠ` · `THỰC TẾ` · `KIỂM TRA NHANH` · `NHẮC LẠI` · `DẠNG BÀI` · `TỔNG KẾT` (đề mục lớn, có thẻ đánh số I, II, III… ở beat đầu mỗi phần) và `VÍ DỤ MẪU` · `TỰ LÀM` · `LƯU Ý` (đề mục nhỏ trong một phần, thẻ không số). Các nhãn cũ vẫn dùng được bên trong một phần khi cần (`TRONG ĐỀ THI`, `BẪY THƯỜNG GẶP`).
+
 ## Style
 
 Ưu tiên khi xung đột:
-1. **Bản chất**: trả lời được "vì sao"; câu chốt là *lý do*, không phải công thức lặp lại.
+1. **Bản chất và làm được**: trả lời được "vì sao"; câu chốt là *lý do*, không phải công thức lặp lại. Video bài giảng thêm: đúng và đủ chuẩn SGK, học xong làm được bài.
 2. **Dễ hiểu**: học sinh trung bình xem một lần là hiểu; mỗi beat một ý mới; thuật ngữ giải thích ngay lần đầu.
    - **Lời định nghĩa** (câu nói *X là gì*, câu giải thích lần đầu một khái niệm): dùng từ học sinh THPT dùng hằng ngày. Thuật ngữ SGK là thứ cần dạy: nói nghĩa bằng lời thường **trước**, rồi mới gọi tên. Từ hiếm, từ chuyên ngành ngoài bài, từ văn chương bay bổng (Văn: "dư ba", "chằn chặn", "hàm súc"; Sử: "thiết chế", "tập quyền hóa"…) **không đứng trong câu định nghĩa**; được dùng sau đó khi phân tích, nếu cần. Phép thử: một học sinh trung bình nghe một lần có nói lại được bằng lời của mình không. Người xem thật chê (10/11/2026): từ hay nhưng khó hiểu khi đặt vào định nghĩa.
 3. **Minh hoạ để giải thích, không để trưng**: beat nào cũng có hình; ưu tiên hình chuyển động/biến đổi nhưng ít thay đổi, mỗi thay đổi chậm và có nghĩa. Hình nói, chữ chỉ ghi chú.
@@ -396,8 +488,9 @@ Ghi `keyword: ""` khi hình và lời đã chốt đủ ý. Chỉ dùng câu ch�
 
 ## Độ dài
 
+- **Video bài giảng** (`"phan"`): `bai-giang` và `luyen-tap` mỗi video **4:00 – 6:30**, `tron-bai` **5:00 – 8:00**. Video bài giảng vượt trần → tách (Khung bài giảng › Chuỗi video), không nói nhanh. Ước tính phần lời: bài giảng ≈ 3300–5600 ký tự `speak`, luyện tập ≈ 2800–5200 (có thêm khoảng tự làm), trọn bài ≈ 4200–6800; ~30–45 beat, không beat nào > 45 s.
 - **Video hiện tượng: 2:30 – 4:00** (cả intro/outro). Vượt 4:00 → báo kèm đề xuất ý phụ có thể cắt.
-- **Video bài học: 2:30 – 6:00.** Thời lượng thêm dành cho bước giải thích khó và đủ mục của thẻ, không dành cho ý phụ. Vượt 6:00 → đề xuất **tách video** (mỗi phần có hook và lời giải riêng), không cắt mục của thẻ. Lý do trần 6:00: người xem video học tập dừng ở khoảng 6 phút dù video dài bao nhiêu (Guo, Kim, Rubin 2014 — 6,9 triệu lượt xem edX).
+- *Video bài học cũ chưa có `"phan"`* (trước khung bài giảng): **2:30 – 6:00.** Thời lượng thêm dành cho bước giải thích khó và đủ mục của thẻ, không dành cho ý phụ. Vượt 6:00 → đề xuất **tách video** (mỗi phần có hook và lời giải riêng), không cắt mục của thẻ. Lý do trần 6:00: người xem video học tập dừng ở khoảng 6 phút dù video dài bao nhiêu (Guo, Kim, Rubin 2014 — 6,9 triệu lượt xem edX).
 - Người dùng yêu cầu khác → theo người dùng. Gói môn được thay ngưỡng (mục "Thay luật chung" của gói).
 - Khoảng thời lượng là trần và sàn để soát, không phải đích để nén lời vào (`speak` › Không đọc vội). Ước lượng của `check_script` đã tính khoảng nghỉ của nhịp và `pauseAfter`.
 - Giọng Vivibe ≈ 20 ký tự/giây (đo 19–22/10/2026, đo lại 27/11/2026: 20,5) → **≈ 2700–4300 ký tự `speak`** (bài học ≈ 2700–6500). Hiện tượng 8–16 beat, bài học có thể tới ~22; `HIỆN TƯỢNG` ≤ 20 s, `GIẢI ĐÁP` 15–30 s, không beat nào > 40 s. `check_script.py` ước lượng sẵn.
@@ -405,6 +498,13 @@ Ghi `keyword: ""` khi hình và lời đã chốt đủ ý. Chỉ dùng câu ch�
 ## Checklist (phần `check_script.py` không kiểm được)
 
 Điền **mẫu báo cáo ở mục 0** trước; danh sách dưới đây là chi tiết từng phép thử.
+
+**Bài giảng** (video có `"phan"`)
+- [ ] Đủ các phần của `phan` theo Khung bài giảng; đề mục đúng `section`, phần KIẾN THỨC có `tieuDe` theo mục SGK; khởi động có mục lục.
+- [ ] Mọi mục K… (bài giảng) hoặc D… (luyện tập) của thẻ có trong video; mọi bẫy T… có ở một trong hai video của chuỗi.
+- [ ] Minh hoạ có trường hợp đối chiếu; THỰC TẾ (nếu có) đúng thật, có nguồn.
+- [ ] Mỗi dạng: nhận dạng → khung phương pháp → ví dụ mẫu (mỗi bước khớp khung) → tự làm cùng dạng khác số, có `tuLam`, có đáp án. Số của ví dụ mẫu và bài tự làm đã kiểm bằng Python/sympy.
+- [ ] Bài tập theo hình thức đề thi hiện hành; tổng kết là sơ đồ dựng từ hình đã có.
 
 **Nội dung**
 - [ ] Mọi mệnh đề, công thức, số liệu trong `text` và `visual` đúng; có tính toán thì kiểm bằng Python/sympy, không tính nhẩm. Hình khớp số (điểm nằm trên đồ thị, dấu từng khoảng…).

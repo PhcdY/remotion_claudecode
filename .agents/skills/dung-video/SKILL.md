@@ -1,6 +1,6 @@
 ---
 name: dung-video
-description: B3 của pipeline video giải thích bản chất (mọi môn) — dựng video Remotion từ script.json (B1) — bản nháp + storyboard trước khi có audio, rồi hoàn thiện theo audio trong public/audio/<slug>/ (B2). Dùng khi kịch bản đã chốt và cần dựng/storyboard/sửa/render video, hoặc gõ $dung-video <slug>.
+description: B3 của pipeline video bài giảng và video hiện tượng (mọi môn) — dựng video Remotion từ script.json (B1) — bản nháp + storyboard trước khi có audio, rồi hoàn thiện theo audio trong public/audio/<slug>/ (B2). Dùng khi kịch bản đã chốt và cần dựng/storyboard/sửa/render video, hoặc gõ $dung-video <slug>.
 ---
 
 # B3 — Dựng video Remotion
@@ -109,7 +109,7 @@ Mỗi beat là một `<Sequence>` từ `startFrame` đến `endFrame`, gồm 4 l
 
 | Trường | Hiện thế nào | Lúc nào |
 |---|---|---|
-| `section` | **không hiện thường trực.** Chỉ `TRONG ĐỀ THI`, `BẪY THƯỜNG GẶP` và `GIẢI ĐÁP` (có nghĩa với người xem) hiện thành thẻ mở beat: chữ to giữa vùng hình, ~1,2s, rồi biến mất trước khi hình chính vào. Các nhãn khác chỉ dùng nội bộ. | đầu beat |
+| `section` | **không hiện thường trực.** Chỉ `TRONG ĐỀ THI`, `BẪY THƯỜNG GẶP` và `GIẢI ĐÁP` (có nghĩa với người xem) hiện thành thẻ mở beat: chữ to giữa vùng hình, ~1,2s, rồi biến mất trước khi hình chính vào. Các nhãn khác chỉ dùng nội bộ. **Video bài giảng** (`script.phan` có giá trị): beat đầu của mỗi phần có thẻ đề mục đánh số ("II. Điều kiện đủ", "III. Dạng 1 · Đọc bảng biến thiên"), ~1,6 s, do `ExplainerVideo` tự tính từ `section` + `tieuDe` (`sectionCardLabels`); beat tự nhận `T0` như cũ. | đầu beat |
 | `scene` + `visual` | cảnh, bố cục, thành phần của beat | đầu beat |
 | `lines[i].show` (+ `cue`) | **thay đổi chính** trên hình ở dòng i | bắt đầu ở `C[i]` (lúc giọng nói tới cụm `cue`; không có `cue` thì đầu dòng). Xem quy tắc 9 để chọn độ dài |
 | `keyword` | **câu chốt trên hình khi cần**. `""` → không hiện. Nếu có, đặt trong vùng sạch dưới hình, dùng nền cục bộ khi cần tách chữ | lúc ý của beat vừa rõ, mặc định = `startFrame` dòng cuối |
@@ -129,6 +129,17 @@ Kịch bản cũ không có `at` → đặt `text` cạnh thứ sinh ra con số
 - Beat `GIẢI ĐÁP` dùng lại đúng hình của beat `HIỆN TƯỢNG` (cùng component, cùng bố cục) rồi thêm lớp giải thích lên trên, để người xem nhận ra ngay "đây là câu hỏi lúc đầu".
 - **Kết có cảm giác kết**: đáp án của câu hỏi mở đầu hiện rõ ở trọng tâm hình. Dòng cuối giữ hình kết quả cho người xem quan sát. Nếu kịch bản có `keyword`, đặt câu chốt gọn ở vùng sạch hoặc dùng bố cục đã duyệt trong storyboard. Giữ khung hết `TAIL` rồi sang `BrandOutro`.
 - Màu ghi theo vai trò → `role` trong `src/components/roles.ts` (quy tắc 11).
+
+## Dựng video bài giảng (`script.phan`)
+
+Video bài giảng cần cảm giác chính thống, có đề mục như tài liệu, nhưng phần kiến thức vẫn là hình động. Mọi quy tắc bố cục bên dưới vẫn áp. Thêm:
+- **Thẻ đề mục**: tự có (Bước 2). Không tự vẽ thêm tiêu đề phần trong cảnh.
+- **Mục lục** (KHỞI ĐỘNG): danh sách 2–4 mục đánh số (`Card`/`TextBox`). Mục nào sắp học thì sáng màu nhấn. Được dùng lại thu nhỏ ở góc cảnh khi chuyển mục, nếu không tranh chỗ hình chính.
+- **Khung chuẩn** (định nghĩa, định lí, công thức chính): `Card` viền màu nhấn, chữ qua `MathText`, đặt ở vùng không tranh chỗ hình; ở yên suốt lúc giải phẫu (cụm trên khung và vật trên hình sáng cùng màu, quy tắc 10).
+- **VÍ DỤ MẪU và TỰ LÀM — bố cục hai vùng** (ngoại lệ đã chốt của "sân khấu toàn khung"): bên trái là đề và hình của bài (đồ thị, bảng, lược đồ, ngữ liệu, rộng ≥ 45% khung). Bên phải là khung phương pháp ở trên (bước đang làm sáng), lời giải ở dưới, mỗi dòng lời đọc thêm **một** dòng lời giải. Dữ kiện bước đang dùng sáng trên đề/hình cùng lúc. Lời giải dài quá vùng thì dòng cũ cuộn lên mờ dần; không thu nhỏ chữ dưới `MIN_FONT`. Đáp số khoanh bằng viền màu nhấn.
+- **Đếm ngược tự làm**: dòng có `tuLam` → đặt `<TuLam from={E[i]} seconds={line.tuLam} />` (`src/components/TuLam.tsx`) ở góc trống của sân khấu. Đề ở yên, không có gì mới hiện trong lúc đếm. Đáp án hiện ở dòng sau.
+- **Sơ đồ tổng kết**: dựng từ hình thu nhỏ của các mục đã học (cùng component, cùng màu), nối bằng mũi tên; giữ yên ≥ 3 s ở dòng cuối để chụp màn hình. Không thay bằng bảng chữ mới.
+- **Một hình một nghĩa giữa hai video**: video luyện tập dùng lại component, màu, ký hiệu của video bài giảng cùng bài (import từ thư mục video kia, hoặc chuyển vào `src/components/` nếu dùng lần hai).
 
 ## Quy tắc bố cục (bắt buộc, khung 1920×1080)
 
@@ -329,7 +340,7 @@ src/Root.tsx             đăng ký <Composition id="<slug>" ...> 1920×1080, 30
 - Chi tiết kiểm chồng lấn: Mọi khối chữ trên hình (nhãn, chú thích, số trục, câu chốt) gắn `data-text`, mọi điểm đánh dấu gắn `data-mark`. Chạy `node scripts/check-layout.mjs <slug>`: script mở từng frame kiểm tra, lấy khung bao (`getBoundingClientRect`) của các phần tử đó và báo mọi cặp chồng nhau hoặc cách nhau < 16px, kèm frame và nội dung chữ; khung chứa (thẻ, ô bảng, `Card`) gắn `data-box`, script báo mọi `data-text` nằm trong `data-box` mà tràn ra ngoài viền, và mọi chữ/điểm **bên ngoài** chạm vào khung đó (đã gặp: nhãn đồ thị chạm mép thẻ bảng mà không bị bắt); hai `data-box` đè lên nhau báo "khối chồng khối" (bỏ qua khối lồng nhau, `data-box="stage"`, khối mờ < 0,5 làm nền, ô sát nhau cùng `data-group`). Danh sách phải rỗng mới sang bước soát bằng mắt.
 - Soát từng ảnh theo **Quy tắc bố cục**: (1) có gì chồng lấn hay dính sát không; (2) kim/đường có đè lên chữ không; (3) cụm hình có cân không, có nửa khung trống không; (4) có chữ nào dưới cỡ tối thiểu không; (5) có gì lấn mép dưới (y > 1040) không; (6) có thành phần nào người xem không cần không; (7) phóng to hay dịch khung có mốc tham chiếu không; (8) **phép thử chú thích (P2)**: mỗi con số, ký hiệu, màu, vật trên ảnh có chú thích nói nó là gì không (hình tượng trưng nhận ra được thì miễn; có nhãn "mô hình"/chú giải tỉ lệ thừa thì gỡ); (9) **ít chữ**: nhãn nào dài quá ~5 từ, lặp `text` khác hoặc lặp số trên trục, `text` nào đặt xa vật nó nói tới, chữ nào tràn khỏi khung chứa, thông tin nào đã hết vai trò mà còn; (10) **nhịp**: so ảnh giữa dòng với ảnh cuối dòng — có quá một thay đổi không, số đổi mà hình có đổi theo không; vật minh hoạ đủ lớn chưa; (11) nhân vật có chuyển động đúng quy luật không, cụm công thức đang giải thích có sáng cùng màu với thứ trên hình không. Sửa hết rồi xuất lại để kiểm.
 - **Soát toán trên hình**: điểm nằm đúng trên đồ thị, hệ số góc, nghiệm, nhãn trục. Sai toán là lỗi nghiêm trọng nhất.
-- **Thời lượng**: tổng phải nằm trong 2:30 – 4:00 (video bài học 2:30 – 6:00). Lệch → báo người dùng, đề xuất quay lại B1 (không kéo giãn khoảng nghỉ để bù).
+- **Thời lượng**: video bài giảng `bai-giang`/`luyen-tap` 4:00 – 6:30, `tron-bai` 5:00 – 8:00; video hiện tượng 2:30 – 4:00 (video bài học cũ chưa có `phan`: 2:30 – 6:00). Lệch → báo người dùng, đề xuất quay lại B1 (không kéo giãn khoảng nghỉ để bù).
 - Báo cáo: tổng thời lượng, các giả định khi dựng visual, chú thích đã tự thêm, chỗ cần người dùng xem.
 
 ## Bước 5 — Xem trước, rồi render
@@ -341,7 +352,7 @@ src/Root.tsx             đăng ký <Composition id="<slug>" ...> 1920×1080, 30
   ```
   `out-path.mjs` in đường dẫn `out/<Môn>/Lớp <lop>/<chuong>/<bai>/<id>.mp4` theo `lop`/`chuong`/`bai` trong `script.json` (thiếu thì ra `out/_lam-viec/<id>/`: điền cho đủ trước khi render bản đăng). Không ghi gì khác ra gốc `out/`: thứ người dùng xem nằm ở thư mục bài, thứ chỉ agent dùng ở `out/_lam-viec/<id>/`, log ở scratchpad; file nháp/thử cũ thì xóa.
   Không dùng `--log=error` (mất dòng tiến độ). Hỏi tiến độ → đọc dòng cuối của log (frame đã render / tổng), báo phần trăm và thời gian còn lại ước tính.
-- Mốc thời gian (máy người dùng, 21/10/2026): video 3:53 (≈ 7000 frame) render ≈ 14–15 phút; 2:49 ≈ 6–8 phút. Báo mốc này lúc bắt đầu render.
+- Mốc thời gian (máy người dùng, 21/10/2026): video 3:53 (≈ 7000 frame) render ≈ 14–15 phút; 2:49 ≈ 6–8 phút; suy ra video bài giảng 6:30 (≈ 11700 frame) ≈ 25 phút (ước tính, chưa đo). Báo mốc này lúc bắt đầu render.
 - Xong: đo thời lượng file bằng `ffprobe`, gửi file cho người dùng. `out/` bị gitignore, không commit video.
 - **Phụ đề**: `node scripts/export-captions.mjs <slug> [--id <compositionId>]` → `<id>.srt` + `<id>.vtt` + `<id>.timeline.json` cạnh video trong thư mục bài (từ `caption`, thiếu thì `speak`, đúng mốc thời gian của audio). Gửi kèm video để tải lên web/YouTube dạng phụ đề bật–tắt được; không in phụ đề lên hình. Có video + phụ đề → `trang-thai.json` `"dangCho": "thanh-pham"`.
 
